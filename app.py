@@ -1,0 +1,539 @@
+import os
+import streamlit as st
+import requests
+from dotenv import load_dotenv
+
+load_dotenv()
+
+# ==========================================
+# ১. পেজ কনফিগারেশন সেটআপ (টাইটেল, আইকন ও লেআউট)
+# ==========================================
+st.set_page_config(
+    page_title="FurMula 3.0",  # ব্রাউজার ট্যাবের টাইটেল
+    page_icon="🐾",                         # ব্রাউজার ট্যাবের আইকন
+    layout="wide",                          # সম্পূর্ণ স্ক্রিনজুড়ে ড্যাশবোর্ড দেখাবে
+    initial_sidebar_state="expanded"       # সাইডবার খোলা থাকবে
+)
+
+def get_api_base_url():
+    try:
+        if "API_BASE_URL" in st.secrets:
+            return str(st.secrets["API_BASE_URL"]).rstrip("/")
+    except Exception:
+        pass
+    return os.getenv("API_BASE_URL", "http://127.0.0.1:8000").rstrip("/")
+
+
+# FastAPI ব্যাকএন্ড সার্ভারের মূল URL (ডিপ্লয় করলে Streamlit Secrets বা Env থেকে নেবে)
+API_BASE_URL = get_api_base_url()
+
+
+# ==========================================
+# ২. Session State তৈরি (লগইন তথ্য ও পাসওয়ার্ড ধরে রাখা)
+# ==========================================
+# ইউজার বর্তমানে লগইন অবস্থায় আছে কিনা তা ট্র্যাক রাখা
+if "logged_in" not in st.session_state:
+    st.session_state["logged_in"] = False
+
+# ডিফল্ট অ্যাডমিন ইউজারনেম
+if "admin_username" not in st.session_state:
+    st.session_state["admin_username"] = "admin"
+
+# ডিফল্ট অ্যাডমিন পাসওয়ার্ড
+if "admin_password" not in st.session_state:
+    st.session_state["admin_password"] = "1234"
+
+
+# ==========================================
+# ৩. অ্যাডমিন লগইন পেজ (UI ও সিকিউরিটি ফিল্টার)
+# ==========================================
+def login_page():
+    # টাইটেল এবং সাবটাইটেল ডিজাইন
+    st.markdown("<br><br>", unsafe_allow_html=True)
+    st.markdown("<h1 style='text-align: center;'>🐾 FurMula3 Management Portal</h1>", unsafe_allow_html=True)
+    st.markdown("<p style='text-align: center; color: gray;'>প্যানেলে প্রবেশ করতে আপনার অ্যাডমিন ক্রেডেনশিয়াল ব্যবহার করুন</p>", unsafe_allow_html=True)
+    st.markdown("<br>", unsafe_allow_html=True)
+    
+    # ইনপুট ফর্মটি স্ক্রিনের মাঝে রাখার জন্য কলাম লেআউট ব্যবহার
+    col1, col2, col3 = st.columns([1, 2, 1])
+    with col2:
+        with st.form("login_form"):
+            st.subheader("🔐 Admin Login")
+            username = st.text_input("Username", placeholder="Enter username")
+            password = st.text_input("Password", type="password", placeholder="Enter password")
+            
+            submit = st.form_submit_button("Sign In", use_container_width=True)
+            
+            # লগইন সাবমিট বাটন প্রেস করা হলে
+            if submit:
+                # ইনপুট ইউজারনেম ও পাসওয়ার্ড সঠিক কি না পরীক্ষা করা
+                if username == st.session_state["admin_username"] and password == st.session_state["admin_password"]:
+                    st.session_state["logged_in"] = True
+                    st.success("লগইন সফল হয়েছে!")
+                    st.rerun()  # মূল ড্যাশবোর্ডে রিডাইরেক্ট করা
+                else:
+                    st.error("ভুল ইউজারনেম অথবা পাসওয়ার্ড!")
+
+
+# ==========================================
+# ৪. মূল অ্যাডমিন ড্যাশবোর্ড ফাংশন
+# ==========================================
+def main_dashboard():
+    # ড্যাশবোর্ড হেডার
+    st.title("🐾 FurMula3 Management Dashboard")
+    st.write("FastAPI ব্যাকএন্ড এবং MySQL ডাটাবেজের সকল টেবিলের লাইভ ডাটা ও ম্যানেজমেন্ট")
+
+    # ------------------------------------------
+    # 🚨 LOW STOCK ALERT SYSTEM (স্টক অ্যালার্ট)
+    # ------------------------------------------
+    try:
+        # ব্যাকএন্ডের /api/products থেকে প্রোডাক্টের ডাটা আনা
+        prod_res = requests.get(f"{API_BASE_URL}/api/products").json()
+        if prod_res.get("success"):
+            products = prod_res.get("data", [])
+            # যে সকল প্রোডাক্টের স্টক ৫ বা তার কম, সেগুলোকে ফিল্টার করা
+            low_stock_items = [p for p in products if p.get("stock_quantity", 0) <= 5]
+            
+            # কম স্টক থাকা প্রোডাক্ট মিললে স্ক্রিনে লাল নোটিফিকেশন বক্স দেখানো
+            if low_stock_items:
+                alert_text = "⚠️ **LOW STOCK ALERT!** নিচের পণ্যগুলোর স্টক শেষের পথে:\n"
+                for item in low_stock_items:
+                    alert_text += f"- **{item.get('product_name')}** (ID: {item.get('product_id')}): মাত্র **{item.get('stock_quantity')}** টি বাকি আছে!\n"
+                st.error(alert_text)
+    except Exception:
+        pass  # ব্যাকএন্ড সার্ভার সাময়িক অফ থাকলে অ্যাপ ক্র্যাশ করবে না
+
+    # ------------------------------------------
+    # সাইডবার নেভিগেশন ও প্রোফাইল
+    # ------------------------------------------
+    st.sidebar.markdown(f"### 👤 Logged in as: `{st.session_state['admin_username']}`")
+    
+    # সাইডবারে লগআউট বাটন
+    if st.sidebar.button("🚪 Logout", use_container_width=True):
+        st.session_state["logged_in"] = False
+        st.rerun()  # লগইন পেজে ফিরিয়ে দেবে
+
+    st.sidebar.markdown("---")
+
+    # ডাটাবেজের সকল টেবিলের ম্যাপ (এন্ডপয়েন্ট ও প্রাইমারি কি)
+    TABLES = {
+        "Users": {"endpoint": "users", "pk": "user_id"},
+        "Breeds": {"endpoint": "breeds", "pk": "breed_id"},
+        "Pets": {"endpoint": "pets", "pk": "pet_id"},
+        "Adoptions": {"endpoint": "adoptions", "pk": "adoption_id"},
+        "Vets & Doctors": {"endpoint": "vets", "pk": "vet_id"},
+        "Appointments": {"endpoint": "appointments", "pk": "appointment_id"},
+        "Medical Records": {"endpoint": "medical-records", "pk": "record_id"},
+        "Product Categories": {"endpoint": "categories", "pk": "category_id"},
+        "Pet Products": {"endpoint": "products", "pk": "product_id"},
+        "Orders": {"endpoint": "orders", "pk": "order_id"},
+        "Order Items": {"endpoint": "order-items", "pk": "order_item_id"},
+        "Donations": {"endpoint": "donations", "pk": "donation_id"}
+    }
+
+    # সাইডবার মেনু ড্রপডাউন
+    selected_option = st.sidebar.selectbox(
+        "📋 মেনু সিলেক্ট করুন", 
+        ["📊 View Database Tables", "➕ Add New Data", "✏️ Update Stock & Price", "🗑️ Delete Data", "🔐 Change Password"]
+    )
+
+    # ==========================================
+    # অপশন ১: ডাটা টেবিল ভিউ (View Database Tables)
+    # ==========================================
+    if selected_option == "📊 View Database Tables":
+        table_name = st.selectbox("কোন টেবিলটি দেখতে চান?", list(TABLES.keys()))
+        endpoint = TABLES[table_name]["endpoint"]
+        
+        st.header(f"📊 {table_name} Table")
+        
+        # ডাটা ম্যানুয়ালি রিফ্রেশ করার বাটন
+        if st.button("🔄 Refresh Data"):
+            st.rerun()
+        
+        # ব্যাকএন্ড থেকে GET রিকোয়েস্টের মাধ্যমে ডাটা লোড করা
+        try:
+            res = requests.get(f"{API_BASE_URL}/api/{endpoint}").json()
+            if res.get("success"):
+                data = res.get("data", [])
+                if data:
+                    st.dataframe(data, use_container_width=True)  # ডাটা গ্রিড আকারে দেখাবে
+                    st.caption(f"মোট রেকর্ড: {len(data)}")
+                else:
+                    st.info(f"'{table_name}' টেবিলে কোনো ডাটা পাওয়া যায়নি।")
+            else:
+                st.error(f"ডাটা লোড করতে সমস্যা হয়েছে: {res.get('error', 'Unknown Error')}")
+        except Exception as e:
+            st.error(f"ব্যাকএন্ড সার্ভারে কানেক্ট করা যাচ্ছে না! (Error: {e})")
+
+    # ==========================================
+    # অপশন ২: নতুন তথ্য যোগ করা (Add New Data)
+    # ==========================================
+    elif selected_option == "➕ Add New Data":
+        st.header("➕ Add New Record to Database")
+        add_type = st.selectbox(
+            "কোন টেবিলে নতুন তথ্য যোগ করতে চান?", 
+            [k for k in TABLES.keys() if k != "Order Items"]
+        )
+        st.markdown("---")
+
+        # ১. ইউজার যোগ করার ফর্ম
+        if add_type == "Users":
+            st.subheader("➕ Add New User")
+            with st.form("add_user_form"):
+                name = st.text_input("Full Name")
+                email = st.text_input("Email Address")
+                phone = st.text_input("Phone Number")
+                user_type = st.selectbox("User Type", ["Adopter", "Donor", "General"])
+                address = st.text_area("Address")
+                
+                submitted = st.form_submit_button("Save User")
+                if submitted:
+                    payload = {"name": name, "email": email, "phone": phone, "user_type": user_type, "address": address}
+                    try:
+                        res = requests.post(f"{API_BASE_URL}/api/users", json=payload).json()
+                        if res.get("success"):
+                            st.success("User সফলভাবে ডাটাবেজে তৈরি হয়েছে!")
+                        else:
+                            st.error(f"এরর: {res.get('error')}")
+                    except Exception as e:
+                        st.error(f"Error: {e}")
+
+        # ২. ব্রিড যোগ করার ফর্ম
+        elif add_type == "Breeds":
+            st.subheader("➕ Add New Breed")
+            with st.form("add_breed_form"):
+                breed_name = st.text_input("Breed Name (e.g. Persian Cat, German Shepherd)")
+                species = st.selectbox("Species", ["Cat", "Dog", "Bird", "Rabbit", "Other"])
+                
+                submitted = st.form_submit_button("Save Breed")
+                if submitted:
+                    payload = {"breed_name": breed_name, "species": species}
+                    try:
+                        res = requests.post(f"{API_BASE_URL}/api/breeds", json=payload).json()
+                        if res.get("success"):
+                            st.success("Breed সফলভাবে সেভ হয়েছে!")
+                        else:
+                            st.error(f"এরর: {res.get('error')}")
+                    except Exception as e:
+                        st.error(f"Error: {e}")
+
+        # ৩. পেট (পোষা প্রাণী) যোগ করার ফর্ম
+        elif add_type == "Pets":
+            st.subheader("➕ Add New Pet")
+            with st.form("add_pet_form"):
+                col_a, col_b = st.columns(2)
+                with col_a:
+                    name = st.text_input("Pet Name")
+                    age = st.number_input("Age (Years)", min_value=0, max_value=30, value=1)
+                    gender = st.selectbox("Gender", ["Male", "Female"])
+                with col_b:
+                    status = st.selectbox("Status", ["Available", "Adopted", "Under Treatment"])
+                    breed_id = st.number_input("Breed ID", min_value=1, value=1)
+                
+                submitted = st.form_submit_button("Save Pet")
+                if submitted:
+                    payload = {"name": name, "age": age, "gender": gender, "status": status, "breed_id": breed_id}
+                    try:
+                        res = requests.post(f"{API_BASE_URL}/api/pets", json=payload).json()
+                        if res.get("success"):
+                            st.success("Pet সফলভাবে ডাটাবেজে সেভ হয়েছে!")
+                        else:
+                            st.error(f"এরর: {res.get('error')}")
+                    except Exception as e:
+                        st.error(f"Error: {e}")
+
+        # ৪. অ্যাডাপশন রেকর্ড করার ফর্ম
+        elif add_type == "Adoptions":
+            st.subheader("➕ Record New Adoption")
+            with st.form("add_adoption_form"):
+                col_a, col_b = st.columns(2)
+                with col_a:
+                    pet_id = st.number_input("Adopted Pet ID", min_value=1, value=1)
+                    user_id = st.number_input("Adopter User ID", min_value=1, value=1)
+                with col_b:
+                    adoption_date = st.date_input("Adoption Date")
+                    application_status = st.selectbox("Status", ["Pending", "Approved", "Rejected"])
+                
+                submitted = st.form_submit_button("Save Adoption Record")
+                if submitted:
+                    payload = {"pet_id": pet_id, "user_id": user_id, "adoption_date": str(adoption_date), "application_status": application_status}
+                    try:
+                        res = requests.post(f"{API_BASE_URL}/api/adoptions", json=payload).json()
+                        if res.get("success"):
+                            st.success("Adoption রেকর্ড সফলভাবে জমা হয়েছে!")
+                        else:
+                            st.error(f"এরর: {res.get('error')}")
+                    except Exception as e:
+                        st.error(f"Error: {e}")
+
+        # ৫. ভেট/ডাক্তার যোগ করার ফর্ম
+        elif add_type == "Vets & Doctors":
+            st.subheader("➕ Add New Vet/Doctor")
+            with st.form("add_vet_form"):
+                doctor_name = st.text_input("Doctor Name")
+                specialization = st.text_input("Specialization (e.g., Surgery, General Health)")
+                phone = st.text_input("Phone Number")
+                clinic_address = st.text_area("Clinic Address")
+                
+                submitted = st.form_submit_button("Save Vet Info")
+                if submitted:
+                    payload = {"doctor_name": doctor_name, "specialization": specialization, "phone": phone, "clinic_address": clinic_address}
+                    try:
+                        res = requests.post(f"{API_BASE_URL}/api/vets", json=payload).json()
+                        if res.get("success"):
+                            st.success("Vet তথ্য সফলভাবে যুক্ত হয়েছে!")
+                        else:
+                            st.error(f"এরর: {res.get('error')}")
+                    except Exception as e:
+                        st.error(f"Error: {e}")
+
+        # ৬. অ্যাপয়েন্টমেন্ট বুকিং ফর্ম
+        elif add_type == "Appointments":
+            st.subheader("➕ Create Vet Appointment")
+            with st.form("add_appointment_form"):
+                col_a, col_b = st.columns(2)
+                with col_a:
+                    pet_id = st.number_input("Pet ID", min_value=1, value=1)
+                    vet_id = st.number_input("Vet/Doctor ID", min_value=1, value=1)
+                with col_b:
+                    appointment_date = st.date_input("Appointment Date")
+                
+                reason = st.text_area("Reason / Notes")
+                submitted = st.form_submit_button("Book Appointment")
+                if submitted:
+                    payload = {"pet_id": pet_id, "vet_id": vet_id, "appointment_date": str(appointment_date), "reason": reason}
+                    try:
+                        res = requests.post(f"{API_BASE_URL}/api/appointments", json=payload).json()
+                        if res.get("success"):
+                            st.success("Appointment সফলভাবে বুক করা হয়েছে!")
+                        else:
+                            st.error(f"এরর: {res.get('error')}")
+                    except Exception as e:
+                        st.error(f"Error: {e}")
+
+        # ৭. মেডিকেল রেকর্ড যোগ করার ফর্ম
+        elif add_type == "Medical Records":
+            st.subheader("➕ Add Medical Record")
+            with st.form("add_medical_record_form"):
+                col_a, col_b = st.columns(2)
+                with col_a:
+                    pet_id = st.number_input("Pet ID", min_value=1, value=1)
+                    vaccine_given = st.text_input("Vaccine Given")
+                with col_b:
+                    treatment_date = st.date_input("Treatment Date")
+                
+                diagnosis = st.text_area("Diagnosis (রোগ নির্ণয়)")
+                
+                submitted = st.form_submit_button("Save Medical Record")
+                if submitted:
+                    payload = {"pet_id": pet_id, "treatment_date": str(treatment_date), "diagnosis": diagnosis, "vaccine_given": vaccine_given}
+                    try:
+                        res = requests.post(f"{API_BASE_URL}/api/medical-records", json=payload).json()
+                        if res.get("success"):
+                            st.success("Medical Record সফলভাবে সেভ হয়েছে!")
+                        else:
+                            st.error(f"এরর: {res.get('error')}")
+                    except Exception as e:
+                        st.error(f"Error: {e}")
+
+        # ৮. প্রোডাক্ট ক্যাটাগরি ফর্ম
+        elif add_type == "Product Categories":
+            st.subheader("➕ Add Product Category")
+            with st.form("add_category_form"):
+                category_name = st.text_input("Category Name (e.g. Food, Toys, Accessories)")
+                
+                submitted = st.form_submit_button("Save Category")
+                if submitted:
+                    payload = {"category_name": category_name}
+                    try:
+                        res = requests.post(f"{API_BASE_URL}/api/categories", json=payload).json()
+                        if res.get("success"):
+                            st.success("Category সফলভাবে যোগ হয়েছে!")
+                        else:
+                            st.error(f"এরর: {res.get('error')}")
+                    except Exception as e:
+                        st.error(f"Error: {e}")
+
+        # ৯. পেট প্রোডাক্টস (পণ্য) ফর্ম
+        elif add_type == "Pet Products":
+            st.subheader("➕ Add Pet Product")
+            with st.form("add_product_form"):
+                col_a, col_b = st.columns(2)
+                with col_a:
+                    product_name = st.text_input("Product Name")
+                    price = st.number_input("Price (BDT)", min_value=0.0, value=500.0)
+                with col_b:
+                    category_id = st.number_input("Category ID", min_value=1, value=1)
+                    stock_qty = st.number_input("Stock Quantity", min_value=0, value=10)
+                
+                submitted = st.form_submit_button("Save Product")
+                if submitted:
+                    payload = {"product_name": product_name, "price": price, "category_id": category_id, "stock_quantity": stock_qty}
+                    try:
+                        res = requests.post(f"{API_BASE_URL}/api/products", json=payload).json()
+                        if res.get("success"):
+                            st.success("Product সফলভাবে ডাটাবেজে যুক্ত হয়েছে!")
+                        else:
+                            st.error(f"এরর: {res.get('error')}")
+                    except Exception as e:
+                        st.error(f"Error: {e}")
+
+        # ১০. অর্ডার ও অর্ডার আইটেম যুক্ত করার কম্বাইন্ড ফর্ম
+        elif add_type == "Orders":
+            st.subheader("➕ Add Product Order")
+            with st.form("add_order_form"):
+                col_a, col_b = st.columns(2)
+                with col_a:
+                    user_id = st.number_input("User ID", min_value=1, value=1, step=1)
+                    total_amount = st.number_input("Total Amount (BDT)", min_value=0.0, value=1000.0, step=10.0)
+                with col_b:
+                    order_date = st.date_input("Order Date")
+                    
+                    # প্রোডাক্ট আইডি এবং কোয়ান্টিটি ইনপুট ফিল্ড
+                    col_b1, col_b2 = st.columns(2)
+                    with col_b1:
+                        product_id = st.number_input("Product ID", min_value=1, value=1, step=1)
+                    with col_b2:
+                        quantity = st.number_input("Quantity", min_value=1, value=1, step=1)
+                
+                submitted = st.form_submit_button("Create Order")
+                if submitted:
+                    # অর্ডার এবং অর্ডার আইটেম এর ডাটা এক সাথে পাঠানো হচ্ছে
+                    payload = {
+                        "user_id": user_id, 
+                        "total_amount": total_amount, 
+                        "order_date": str(order_date),
+                        "product_id": product_id,
+                        "quantity": quantity
+                    }
+                    try:
+                        res = requests.post(f"{API_BASE_URL}/api/orders", json=payload).json()
+                        if res.get("success"):
+                            st.success("Order এবং Product Details সফলভাবে সেভ হয়েছে!")
+                        else:
+                            st.error(f"এরর: {res.get('error')}")
+                    except Exception as e:
+                        st.error(f"Error: {e}")
+
+        # ১১. ডোনেশন যোগ করার ফর্ম
+        elif add_type == "Donations":
+            st.subheader("➕ Record Donation")
+            with st.form("add_donation_form"):
+                col_a, col_b = st.columns(2)
+                with col_a:
+                    user_id = st.number_input("Donor User ID", min_value=1, value=1)
+                    amount = st.number_input("Donation Amount (BDT)", min_value=1.0, value=500.0)
+                with col_b:
+                    donation_date = st.date_input("Donation Date")
+                    payment_method = st.selectbox("Payment Method", ["bKash", "Nagad", "Rocket", "Bank Transfer", "Cash"])
+                
+                submitted = st.form_submit_button("Save Donation")
+                if submitted:
+                    payload = {"user_id": user_id, "amount": amount, "donation_date": str(donation_date), "payment_method": payment_method}
+                    try:
+                        res = requests.post(f"{API_BASE_URL}/api/donations", json=payload).json()
+                        if res.get("success"):
+                            st.success("Donation রেকর্ড সফলভাবে যোগ হয়েছে!")
+                        else:
+                            st.error(f"এরর: {res.get('error')}")
+                    except Exception as e:
+                        st.error(f"Error: {e}")
+
+    # ==========================================
+    # অপশন ২ক: প্রোডাক্টের স্টক ও দাম আপডেট (Update Stock & Price)
+    # ==========================================
+    elif selected_option == "✏️ Update Stock & Price":
+        st.header("✏️ Update Product Stock & Price")
+        try:
+            prod_res = requests.get(f"{API_BASE_URL}/api/products").json()
+            products = prod_res.get("data", []) if prod_res.get("success") else []
+        except Exception as e:
+            products = []
+            st.error(f"ব্যাকএন্ড থেকে প্রোডাক্ট লোড করা যাচ্ছে না: {e}")
+
+        if products:
+            product_options = {
+                f"{p['product_id']} - {p['product_name']} (Price: {p['price']}, Stock: {p['stock_quantity']})": p
+                for p in products
+            }
+            selected_label = st.selectbox("আপডেট করার জন্য প্রোডাক্ট সিলেক্ট করুন", list(product_options.keys()))
+            selected_prod = product_options[selected_label]
+
+            with st.form("update_product_form"):
+                col_a, col_b = st.columns(2)
+                with col_a:
+                    new_price = st.number_input("New Price (BDT)", min_value=0.0, value=float(selected_prod.get("price", 0.0)))
+                with col_b:
+                    new_stock = st.number_input("New Stock Quantity", min_value=0, value=int(selected_prod.get("stock_quantity", 0)), step=1)
+
+                btn_update_prod = st.form_submit_button("💾 Update Product")
+                if btn_update_prod:
+                    payload = {"price": new_price, "stock_quantity": new_stock}
+                    try:
+                        res = requests.put(f"{API_BASE_URL}/api/products/{selected_prod['product_id']}", json=payload).json()
+                        if res.get("success"):
+                            st.success("Product-এর দাম ও স্টক সফলভাবে আপডেট হয়েছে!")
+                            st.rerun()
+                        else:
+                            st.error(f"এরর: {res.get('error')}")
+                    except Exception as e:
+                        st.error(f"Error: {e}")
+        else:
+            st.info("আপডেট করার মতো কোনো প্রোডাক্ট পাওয়া যায়নি।")
+
+    # ==========================================
+    # অপশন ৩: তথ্য মুছে ফেলা (Delete Data)
+    # ==========================================
+    elif selected_option == "🗑️ Delete Data":
+        st.header("🗑️ Delete Record from Database")
+        del_type = st.selectbox("কোন টেবিল থেকে তথ্য মুছতে চান?", list(TABLES.keys()))
+        endpoint = TABLES[del_type]["endpoint"]
+        
+        # যে রেকর্ডটি ডিলিট করতে হবে তার প্রাইমারি কি (ID)
+        del_id = st.number_input("রেকর্ড ID বা Primary Key দিন:", min_value=1, value=1, step=1)
+        
+        if st.button("❌ Delete Record", type="primary"):
+            try:
+                # DELETE API কল করা
+                res = requests.delete(f"{API_BASE_URL}/api/{endpoint}/{del_id}").json()
+                if res.get("success"):
+                    st.success(f"{del_type} ID {del_id} সফলভাবে মুছে ফেলা হয়েছে!")
+                else:
+                    st.error(f"এরর: {res.get('error')}")
+            except Exception as e:
+                st.error(f"Error: {e}")
+
+    # ==========================================
+    # অপশন ৪: পাসওয়ার্ড পরিবর্তন (Change Password)
+    # ==========================================
+    elif selected_option == "🔐 Change Password":
+        st.header("🔐 Change Admin Credentials")
+        with st.form("change_credentials_form"):
+            current_pass = st.text_input("Current Password", type="password")
+            new_username = st.text_input("New Username", value=st.session_state["admin_username"])
+            new_password = st.text_input("New Password", type="password")
+            confirm_password = st.text_input("Confirm New Password", type="password")
+            
+            btn_update = st.form_submit_button("Update Credentials")
+            
+            if btn_update:
+                if current_pass != st.session_state["admin_password"]:
+                    st.error("বর্তমান পাসওয়ার্ড সঠিক নয়!")
+                elif not new_password:
+                    st.error("নতুন পাসওয়ার্ড খালি রাখা যাবে না!")
+                elif new_password != confirm_password:
+                    st.error("নতুন পাসওয়ার্ড মিলছে না!")
+                else:
+                    # সেশন স্টেটে নতুন ইউজারনেম ও পাসওয়ার্ড সেভ করা
+                    st.session_state["admin_username"] = new_username
+                    st.session_state["admin_password"] = new_password
+                    st.success("ক্রেডেনশিয়াল সফলভাবে আপডেট হয়েছে!")
+
+
+# ==========================================
+# ৫. অ্যাক্সেস ফ্লো কন্ট্রোল (লগইন স্ট্যাটাস চেক)
+# ==========================================
+if not st.session_state["logged_in"]:
+    login_page()       # ইউজার লগইন না থাকলে লগইন পেজ দেখাবে
+else:
+    main_dashboard()   # ইউজার লগইন থাকলে ড্যাশবোর্ড দেখাবে
