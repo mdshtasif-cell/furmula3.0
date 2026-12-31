@@ -279,9 +279,12 @@ def main_dashboard():
     # অপশন ১: ডাটা টেবিল ভিউ (View Database Tables)
     # ==========================================
     if selected_option == "📊 View Database Tables":
-        col1, _, col_right = st.columns([2, 5, 1])
+        col1, _, col_search, col_right = st.columns([2, 3, 2, 1])
         with col1:
             table_name = st.selectbox("কোন টেবিলটি দেখতে চান?", list(TABLES.keys()))
+        with col_search:
+            st.markdown("<div style='margin-top: 28px;'></div>", unsafe_allow_html=True)
+            search_query = st.text_input("Search", placeholder="🔍 Search...", label_visibility="collapsed")
         with col_right:
             st.markdown("<div style='margin-top: 28px;'></div>", unsafe_allow_html=True)
             if st.button("🔄 Refresh"):
@@ -294,6 +297,9 @@ def main_dashboard():
             res = fetch_api_data(endpoint)
             if res.get("success"):
                 data = res.get("data", [])
+                if search_query:
+                    q = search_query.lower()
+                    data = [row for row in data if any(q in str(v).lower() for v in row.values())]
                 if data:
                     st.dataframe(data, use_container_width=True)  # ডাটা গ্রিড আকারে দেখাবে
                     st.caption(f"মোট রেকর্ড: {len(data)}")
