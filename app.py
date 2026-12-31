@@ -279,17 +279,15 @@ def main_dashboard():
     # অপশন ১: ডাটা টেবিল ভিউ (View Database Tables)
     # ==========================================
     if selected_option == "📊 View Database Tables":
-        col1, col2, _ = st.columns([2, 1, 5])
+        col1, _, col_right = st.columns([2, 5, 1])
         with col1:
             table_name = st.selectbox("কোন টেবিলটি দেখতে চান?", list(TABLES.keys()))
-        with col2:
+        with col_right:
             st.markdown("<div style='margin-top: 28px;'></div>", unsafe_allow_html=True)
             if st.button("🔄 Refresh"):
                 st.cache_data.clear()
                 st.rerun()
         endpoint = TABLES[table_name]["endpoint"]
-        
-        st.header(f"📊 {table_name} Table")
         
         # ব্যাকএন্ড থেকে GET রিকোয়েস্টের মাধ্যমে ডাটা লোড করা (ক্যাশড)
         try:
@@ -311,10 +309,12 @@ def main_dashboard():
     # ==========================================
     elif selected_option == "➕ Add New Data":
         st.header("➕ Add New Record to Database")
-        add_type = st.selectbox(
-            "কোন টেবিলে নতুন তথ্য যোগ করতে চান?", 
-            [k for k in TABLES.keys() if k != "Order Items"]
-        )
+        col_add, _ = st.columns([2, 6])
+        with col_add:
+            add_type = st.selectbox(
+                "কোন টেবিলে নতুন তথ্য যোগ করতে চান?", 
+                [k for k in TABLES.keys() if k != "Order Items"]
+            )
         st.markdown("---")
 
         # ১. ইউজার যোগ করার ফর্ম
@@ -597,7 +597,9 @@ def main_dashboard():
                 f"{p['product_id']} - {p['product_name']} (Price: {p['price']}, Stock: {p['stock_quantity']})": p
                 for p in products
             }
-            selected_label = st.selectbox("আপডেট করার জন্য প্রোডাক্ট সিলেক্ট করুন", list(product_options.keys()))
+            col_upd, _ = st.columns([3, 5])
+            with col_upd:
+                selected_label = st.selectbox("আপডেট করার জন্য প্রোডাক্ট সিলেক্ট করুন", list(product_options.keys()))
             selected_prod = product_options[selected_label]
 
             with st.form("update_product_form"):
@@ -627,7 +629,9 @@ def main_dashboard():
     # ==========================================
     elif selected_option == "🗑️ Delete Data":
         st.header("🗑️ Delete Record from Database")
-        del_type = st.selectbox("কোন টেবিল থেকে তথ্য মুছতে চান?", list(TABLES.keys()))
+        col_del, _ = st.columns([2, 6])
+        with col_del:
+            del_type = st.selectbox("কোন টেবিল থেকে তথ্য মুছতে চান?", list(TABLES.keys()))
         endpoint = TABLES[del_type]["endpoint"]
         
         # যে রেকর্ডটি ডিলিট করতে হবে তার প্রাইমারি কি (ID)
