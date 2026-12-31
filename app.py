@@ -184,7 +184,7 @@ def main_dashboard():
     # সাইডবার মেনু ড্রপডাউন
     selected_option = st.sidebar.selectbox(
         "📋 মেনু সিলেক্ট করুন", 
-        ["📊 View Database Tables", "➕ Add New Data", "✏️ Update Stock & Price", "🗑️ Delete Data", "🔐 Change Password"]
+        ["📊 View Database Tables", "🔍 Global Search", "➕ Add New Data", "✏️ Update Stock & Price", "🗑️ Delete Data", "🔐 Change Password"]
     )
 
     # ==========================================
@@ -196,14 +196,9 @@ def main_dashboard():
         
         st.header(f"📊 {table_name} Table")
         
-        # ডাটা ম্যানুয়ালি রিফ্রেশ করার বাটন ও সার্চ বার
-        col_ref, col_search = st.columns([1, 3])
-        with col_ref:
-            if st.button("🔄 Refresh Data", use_container_width=True):
-                st.cache_data.clear()
-                st.rerun()
-        with col_search:
-            search_query = st.text_input("🔍 Search", placeholder="যেকোনো নাম, ইমেইল, আইডি বা শব্দ দিয়ে খুঁজুন...", label_visibility="collapsed")
+        if st.button("🔄 Refresh Data"):
+            st.cache_data.clear()
+            st.rerun()
         
         # ব্যাকএন্ড থেকে GET রিকোয়েস্টের মাধ্যমে ডাটা লোড করা (ক্যাশড)
         try:
@@ -211,26 +206,53 @@ def main_dashboard():
             if res.get("success"):
                 data = res.get("data", [])
                 if data:
-                    if search_query.strip():
-                        q = search_query.strip().lower()
-                        filtered_data = [
-                            row for row in data
-                            if any(q in str(val).lower() for val in row.values() if val is not None)
-                        ]
-                    else:
-                        filtered_data = data
-                    
-                    if filtered_data:
-                        st.dataframe(filtered_data, use_container_width=True)  # ডাটা গ্রিড আকারে দেখাবে
-                        st.caption(f"দেখানো হচ্ছে: {len(filtered_data)} / মোট রেকর্ড: {len(data)}")
-                    else:
-                        st.warning(f"'{search_query}' এর সাথে মিলে এমন কোনো ডাটা পাওয়া যায়নি।")
+                    st.dataframe(data, use_container_width=True)  # ডাটা গ্রিড আকারে দেখাবে
+                    st.caption(f"মোট রেকর্ড: {len(data)}")
                 else:
                     st.info(f"'{table_name}' টেবিলে কোনো ডাটা পাওয়া যায়নি।")
             else:
                 st.error(f"ডাটা লোড করতে সমস্যা হয়েছে: {res.get('error', 'Unknown Error')}")
         except Exception as e:
             st.error(f"ব্যাকএন্ড সার্ভারে কানেক্ট করা যাচ্ছে না! (Error: {e})")
+
+    # ==========================================
+    # অপশন ২: গ্লোবাল সার্চ (Global Search)
+    # ==========================================
+    elif selected_option == "🔍 Global Search":
+        st.header("🔍 Global Database Search")
+        st.write("ডাটাবেজের যেকোনো টেবিল থেকে নাম, ইমেইল, আইডি বা যেকোনো তথ্য খুঁজুন।")
+        
+        col_s1, col_s2 = st.columns([4, 1])
+        with col_s1:
+            global_query = st.text_input("Search", placeholder="যেকোনো শব্দ লিখে Enter দিন (যেমন: Buddy, Arif, bKash, Dog)...", label_visibility="collapsed")
+        with col_s2:
+            if st.button("🔄 Refresh", use_container_width=True):
+                st.cache_data.clear()
+                st.rerun()
+
+        if global_query.strip():
+            q = global_query.strip().lower()
+            total_matches = 0
+            for t_name, t_info in TABLES.items():
+                try:
+                    res = fetch_api_data(t_info["endpoint"])
+                    if res.get("success"):
+                        rows = res.get("data", [])
+                        matches = [
+                            row for row in rows
+                            if any(q in str(val).lower() for val in row.values() if val is not None)
+                        ]
+                        if matches:
+                            total_matches += len(matches)
+                            st.subheader(f"📁 {t_name} ({len(matches)} টি পাওয়া গেছে)")
+                            st.dataframe(matches, use_container_width=True)
+                except Exception:
+                    pass
+            
+            if total_matches == 0:
+                st.warning(f"'{global_query}' এর সাথে মিলে এমন কোনো ডাটা কোনো টেবিলে পাওয়া যায়নি।")
+        else:
+            st.info("খুঁজতে চাইলে উপরের সার্চ বক্সে কিছু লিখুন।")
 
     # ==========================================
     # অপশন ২: নতুন তথ্য যোগ করা (Add New Data)
