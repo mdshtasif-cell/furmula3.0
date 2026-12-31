@@ -207,7 +207,6 @@ def main_dashboard():
 
     # ড্যাশবোর্ড হেডার ও মডার্ন মেট্রিক কার্ড
     st.title("🐾 FurMula3 Management Dashboard")
-    st.caption("FastAPI ব্যাকএন্ড এবং MySQL ডাটাবেজের লাইভ ডাটা ও ম্যানেজমেন্ট")
 
     m1, m2, m3, m4 = st.columns(4)
     try:
