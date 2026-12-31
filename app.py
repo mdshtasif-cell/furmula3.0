@@ -57,22 +57,56 @@ def login_page():
     # ইনপুট ফর্মটি স্ক্রিনের মাঝে রাখার জন্য কলাম লেআউট ব্যবহার
     col1, col2, col3 = st.columns([1, 2, 1])
     with col2:
-        with st.form("login_form"):
-            st.subheader("🔐 Admin Login")
-            username = st.text_input("Username", placeholder="Enter username")
-            password = st.text_input("Password", type="password", placeholder="Enter password")
-            
-            submit = st.form_submit_button("Sign In", use_container_width=True)
-            
-            # লগইন সাবমিট বাটন প্রেস করা হলে
-            if submit:
-                # ইনপুট ইউজারনেম ও পাসওয়ার্ড সঠিক কি না পরীক্ষা করা
-                if username == st.session_state["admin_username"] and password == st.session_state["admin_password"]:
-                    st.session_state["logged_in"] = True
-                    st.success("লগইন সফল হয়েছে!")
-                    st.rerun()  # মূল ড্যাশবোর্ডে রিডাইরেক্ট করা
-                else:
-                    st.error("ভুল ইউজারনেম অথবা পাসওয়ার্ড!")
+        tab1, tab2 = st.tabs(["🔐 Admin Login", "📝 User Registration"])
+        
+        with tab1:
+            with st.form("login_form"):
+                st.subheader("🔐 Admin Login")
+                username = st.text_input("Username", placeholder="Enter username")
+                password = st.text_input("Password", type="password", placeholder="Enter password")
+                
+                submit = st.form_submit_button("Sign In", use_container_width=True)
+                
+                # লগইন সাবমিট বাটন প্রেস করা হলে
+                if submit:
+                    # ইনপুট ইউজারনেম ও পাসওয়ার্ড সঠিক কি না পরীক্ষা করা
+                    if username == st.session_state["admin_username"] and password == st.session_state["admin_password"]:
+                        st.session_state["logged_in"] = True
+                        st.success("লগইন সফল হয়েছে!")
+                        st.rerun()  # মূল ড্যাশবোর্ডে রিডাইরেক্ট করা
+                    else:
+                        st.error("ভুল ইউজারনেম অথবা পাসওয়ার্ড!")
+
+        with tab2:
+            with st.form("register_form"):
+                st.subheader("📝 New User Registration")
+                reg_name = st.text_input("Full Name *", placeholder="আপনার পুরো নাম")
+                reg_email = st.text_input("Email *", placeholder="example@mail.com")
+                reg_phone = st.text_input("Phone", placeholder="017XXXXXXXX")
+                reg_type = st.selectbox("User Type", ["Adopter", "Customer", "Donor", "General"])
+                reg_address = st.text_area("Address", placeholder="আপনার ঠিকানা")
+                
+                reg_submit = st.form_submit_button("Register", use_container_width=True)
+                
+                if reg_submit:
+                    if not reg_name.strip() or not reg_email.strip():
+                        st.error("নাম এবং ইমেইল অবশ্যই দিতে হবে!")
+                    else:
+                        try:
+                            payload = {
+                                "name": reg_name.strip(),
+                                "email": reg_email.strip(),
+                                "phone": reg_phone.strip(),
+                                "user_type": reg_type,
+                                "address": reg_address.strip()
+                            }
+                            res = requests.post(f"{API_BASE_URL}/api/users", json=payload, timeout=15).json()
+                            if res.get("success"):
+                                st.success("রেজিস্ট্রেশন সফল হয়েছে! আপনার তথ্য ডাটাবেসে সেভ করা হয়েছে।")
+                            else:
+                                st.error(f"রেজিস্ট্রেশন ব্যর্থ হয়েছে: {res.get('error', 'Unknown Error')}")
+                        except Exception as e:
+                            st.error(f"ব্যাকএন্ড সার্ভারে কানেক্ট করা যাচ্ছে না! (Error: {e})")
 
 
 # ==========================================
@@ -146,9 +180,13 @@ def main_dashboard():
         
         st.header(f"📊 {table_name} Table")
         
-        # ডাটা ম্যানুয়ালি রিফ্রেশ করার বাটন
-        if st.button("🔄 Refresh Data"):
-            st.rerun()
+        # ডাটা ম্যানুয়ালি রিফ্রেশ করার বাটন ও সার্চ বার
+        col_ref, col_search = st.columns([1, 3])
+        with col_ref:
+            if st.button("🔄 Refresh Data", use_container_width=True):
+                st.rerun()
+        with col_search:
+            search_query = st.text_input("🔍 Search", placeholder="যেকোনো নাম, ইমেইল, আইডি বা শব্দ দিয়ে খুঁজুন...", label_visibility="collapsed")
         
         # ব্যাকএন্ড থেকে GET রিকোয়েস্টের মাধ্যমে ডাটা লোড করা
         try:
@@ -156,8 +194,20 @@ def main_dashboard():
             if res.get("success"):
                 data = res.get("data", [])
                 if data:
-                    st.dataframe(data, use_container_width=True)  # ডাটা গ্রিড আকারে দেখাবে
-                    st.caption(f"মোট রেকর্ড: {len(data)}")
+                    if search_query.strip():
+                        q = search_query.strip().lower()
+                        filtered_data = [
+                            row for row in data
+                            if any(q in str(val).lower() for val in row.values() if val is not None)
+                        ]
+                    else:
+                        filtered_data = data
+                    
+                    if filtered_data:
+                        st.dataframe(filtered_data, use_container_width=True)  # ডাটা গ্রিড আকারে দেখাবে
+                        st.caption(f"দেখানো হচ্ছে: {len(filtered_data)} / মোট রেকর্ড: {len(data)}")
+                    else:
+                        st.warning(f"'{search_query}' এর সাথে মিলে এমন কোনো ডাটা পাওয়া যায়নি।")
                 else:
                     st.info(f"'{table_name}' টেবিলে কোনো ডাটা পাওয়া যায়নি।")
             else:
