@@ -174,9 +174,52 @@ def fetch_api_data(endpoint: str):
 # ৪. মূল অ্যাডমিন ড্যাশবোর্ড ফাংশন
 # ==========================================
 def main_dashboard():
-    # ড্যাশবোর্ড হেডার
+    # ------------------------------------------
+    # 🔍 টপ সার্চ বার (ড্যাশবোর্ডের উপরে)
+    # ------------------------------------------
+    top_search = st.text_input("🔍 Search", placeholder="Search anything in the database (e.g. Buddy, Arif, bKash, Dog)...")
+    if top_search.strip():
+        q = top_search.strip().lower()
+        total_matches = 0
+        for t_name in ["Users", "Pets", "Breeds", "Adoptions", "Vets & Doctors", "Appointments", "Medical Records", "Product Categories", "Pet Products", "Orders", "Order Items", "Donations"]:
+            ep = {
+                "Users": "users", "Pets": "pets", "Breeds": "breeds", "Adoptions": "adoptions",
+                "Vets & Doctors": "vets", "Appointments": "appointments", "Medical Records": "medical-records",
+                "Product Categories": "categories", "Pet Products": "products", "Orders": "orders",
+                "Order Items": "order-items", "Donations": "donations"
+            }[t_name]
+            try:
+                res = fetch_api_data(ep)
+                if res.get("success"):
+                    rows = res.get("data", [])
+                    matches = [r for r in rows if any(q in str(v).lower() for v in r.values() if v is not None)]
+                    if matches:
+                        total_matches += len(matches)
+                        st.markdown(f"**📁 {t_name}** ({len(matches)})")
+                        st.dataframe(matches, use_container_width=True)
+            except Exception:
+                pass
+        if total_matches == 0:
+            st.warning(f"'{top_search}' এর সাথে মিলে এমন কোনো ডাটা পাওয়া যায়নি।")
+        st.markdown("---")
+
+    # ড্যাশবোর্ড হেডার ও মডার্ন মেট্রিক কার্ড
     st.title("🐾 FurMula3 Management Dashboard")
-    st.write("FastAPI ব্যাকএন্ড এবং MySQL ডাটাবেজের সকল টেবিলের লাইভ ডাটা ও ম্যানেজমেন্ট")
+    st.caption("FastAPI ব্যাকএন্ড এবং MySQL ডাটাবেজের লাইভ ডাটা ও ম্যানেজমেন্ট")
+
+    m1, m2, m3, m4 = st.columns(4)
+    try:
+        pets_count = len(fetch_api_data("pets").get("data", []))
+        users_count = len(fetch_api_data("users").get("data", []))
+        prod_count = len(fetch_api_data("products").get("data", []))
+        adopt_count = len(fetch_api_data("adoptions").get("data", []))
+        m1.metric("🐾 Total Pets", pets_count)
+        m2.metric("👥 Total Users", users_count)
+        m3.metric("🛍️ Products", prod_count)
+        m4.metric("🏡 Adoptions", adopt_count)
+    except Exception:
+        pass
+    st.markdown("<br>", unsafe_allow_html=True)
 
     # ------------------------------------------
     # 🚨 LOW STOCK ALERT SYSTEM (স্টক অ্যালার্ট)
@@ -229,7 +272,7 @@ def main_dashboard():
     # সাইডবার মেনু ড্রপডাউন
     selected_option = st.sidebar.selectbox(
         "📋 মেনু সিলেক্ট করুন", 
-        ["📊 View Database Tables", "🔍 Global Search", "➕ Add New Data", "✏️ Update Stock & Price", "🗑️ Delete Data", "🔐 Change Password"]
+        ["📊 View Database Tables", "➕ Add New Data", "✏️ Update Stock & Price", "🗑️ Delete Data", "🔐 Change Password"]
     )
 
     # ==========================================
@@ -259,45 +302,6 @@ def main_dashboard():
                 st.error(f"ডাটা লোড করতে সমস্যা হয়েছে: {res.get('error', 'Unknown Error')}")
         except Exception as e:
             st.error(f"ব্যাকএন্ড সার্ভারে কানেক্ট করা যাচ্ছে না! (Error: {e})")
-
-    # ==========================================
-    # অপশন ২: গ্লোবাল সার্চ (Global Search)
-    # ==========================================
-    elif selected_option == "🔍 Global Search":
-        st.header("🔍 Global Database Search")
-        st.write("ডাটাবেজের যেকোনো টেবিল থেকে নাম, ইমেইল, আইডি বা যেকোনো তথ্য খুঁজুন।")
-        
-        col_s1, col_s2 = st.columns([4, 1])
-        with col_s1:
-            global_query = st.text_input("Search", placeholder="যেকোনো শব্দ লিখে Enter দিন (যেমন: Buddy, Arif, bKash, Dog)...", label_visibility="collapsed")
-        with col_s2:
-            if st.button("🔄 Refresh", use_container_width=True):
-                st.cache_data.clear()
-                st.rerun()
-
-        if global_query.strip():
-            q = global_query.strip().lower()
-            total_matches = 0
-            for t_name, t_info in TABLES.items():
-                try:
-                    res = fetch_api_data(t_info["endpoint"])
-                    if res.get("success"):
-                        rows = res.get("data", [])
-                        matches = [
-                            row for row in rows
-                            if any(q in str(val).lower() for val in row.values() if val is not None)
-                        ]
-                        if matches:
-                            total_matches += len(matches)
-                            st.subheader(f"📁 {t_name} ({len(matches)} টি পাওয়া গেছে)")
-                            st.dataframe(matches, use_container_width=True)
-                except Exception:
-                    pass
-            
-            if total_matches == 0:
-                st.warning(f"'{global_query}' এর সাথে মিলে এমন কোনো ডাটা কোনো টেবিলে পাওয়া যায়নি।")
-        else:
-            st.info("খুঁজতে চাইলে উপরের সার্চ বক্সে কিছু লিখুন।")
 
     # ==========================================
     # অপশন ২: নতুন তথ্য যোগ করা (Add New Data)
