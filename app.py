@@ -66,9 +66,18 @@ def login_page():
     # ইনপুট ফর্মটি স্ক্রিনের মাঝে রাখার জন্য কলাম লেআউট ব্যবহার
     col1, col2, col3 = st.columns([1, 2, 1])
     with col2:
-        tab1, tab2 = st.tabs(["🔐 Admin Login", "📝 User Registration"])
+        if "auth_mode" not in st.session_state:
+            st.session_state["auth_mode"] = "🔐 Login"
+
+        auth_mode = st.radio(
+            "অপশন সিলেক্ট করুন",
+            ["🔐 Login", "📝 Register"],
+            horizontal=True,
+            key="auth_mode",
+            label_visibility="collapsed"
+        )
         
-        with tab1:
+        if auth_mode == "🔐 Login":
             with st.form("login_form"):
                 st.subheader("🔐 Login")
                 username = st.text_input("Username", placeholder="Enter username")
@@ -87,7 +96,7 @@ def login_page():
                     else:
                         st.error("ভুল ইউজারনেম অথবা পাসওয়ার্ড!")
 
-        with tab2:
+        else:
             with st.form("register_form"):
                 st.subheader("📝 Register New Account")
                 reg_username = st.text_input("Username *", placeholder="নতুন ইউজারনেম দিন")
@@ -106,7 +115,8 @@ def login_page():
                         st.warning("এই ইউজারনেমটি ইতিমধ্যেই আছে! অন্য একটি ইউজারনেম দিন অথবা লগইন করুন।")
                     else:
                         st.session_state["registered_accounts"][u] = reg_password
-                        st.success(f"রেজিস্ট্রেশন সফল হয়েছে! এখন '{u}' ও আপনার পাসওয়ার্ড দিয়ে Login ট্যাব থেকে লগইন করুন।")
+                        st.session_state["auth_mode"] = "🔐 Login"
+                        st.rerun()
 
 
 @st.cache_data(ttl=60, show_spinner=False)
