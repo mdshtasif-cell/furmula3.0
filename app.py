@@ -43,6 +43,15 @@ if "admin_username" not in st.session_state:
 if "admin_password" not in st.session_state:
     st.session_state["admin_password"] = "1234"
 
+# রেজিস্টার্ড অ্যাকাউন্টস (ডিফল্ট admin: 1234 সহ)
+if "registered_accounts" not in st.session_state:
+    st.session_state["registered_accounts"] = {
+        st.session_state["admin_username"]: st.session_state["admin_password"]
+    }
+
+if "current_user" not in st.session_state:
+    st.session_state["current_user"] = st.session_state["admin_username"]
+
 
 # ==========================================
 # ৩. অ্যাডমিন লগইন পেজ (UI ও সিকিউরিটি ফিল্টার)
@@ -61,7 +70,7 @@ def login_page():
         
         with tab1:
             with st.form("login_form"):
-                st.subheader("🔐 Admin Login")
+                st.subheader("🔐 Login")
                 username = st.text_input("Username", placeholder="Enter username")
                 password = st.text_input("Password", type="password", placeholder="Enter password")
                 
@@ -69,9 +78,10 @@ def login_page():
                 
                 # লগইন সাবমিট বাটন প্রেস করা হলে
                 if submit:
-                    # ইনপুট ইউজারনেম ও পাসওয়ার্ড সঠিক কি না পরীক্ষা করা
-                    if username == st.session_state["admin_username"] and password == st.session_state["admin_password"]:
+                    accounts = st.session_state["registered_accounts"]
+                    if username in accounts and accounts[username] == password:
                         st.session_state["logged_in"] = True
+                        st.session_state["current_user"] = username
                         st.success("লগইন সফল হয়েছে!")
                         st.rerun()  # মূল ড্যাশবোর্ডে রিডাইরেক্ট করা
                     else:
@@ -79,34 +89,24 @@ def login_page():
 
         with tab2:
             with st.form("register_form"):
-                st.subheader("📝 New User Registration")
-                reg_name = st.text_input("Full Name *", placeholder="আপনার পুরো নাম")
-                reg_email = st.text_input("Email *", placeholder="example@mail.com")
-                reg_phone = st.text_input("Phone", placeholder="017XXXXXXXX")
-                reg_type = st.selectbox("User Type", ["Adopter", "Customer", "Donor", "General"])
-                reg_address = st.text_area("Address", placeholder="আপনার ঠিকানা")
+                st.subheader("📝 Register New Account")
+                reg_username = st.text_input("Username *", placeholder="নতুন ইউজারনেম দিন")
+                reg_password = st.text_input("Password *", type="password", placeholder="পাসওয়ার্ড দিন")
+                reg_confirm = st.text_input("Confirm Password *", type="password", placeholder="পুনরায় পাসওয়ার্ড দিন")
                 
                 reg_submit = st.form_submit_button("Register", use_container_width=True)
                 
                 if reg_submit:
-                    if not reg_name.strip() or not reg_email.strip():
-                        st.error("নাম এবং ইমেইল অবশ্যই দিতে হবে!")
+                    u = reg_username.strip()
+                    if not u or not reg_password:
+                        st.error("ইউজারনেম এবং পাসওয়ার্ড অবশ্যই দিতে হবে!")
+                    elif reg_password != reg_confirm:
+                        st.error("পাসওয়ার্ড দুটি মিলছে না!")
+                    elif u in st.session_state["registered_accounts"]:
+                        st.warning("এই ইউজারনেমটি ইতিমধ্যেই আছে! অন্য একটি ইউজারনেম দিন অথবা লগইন করুন।")
                     else:
-                        try:
-                            payload = {
-                                "name": reg_name.strip(),
-                                "email": reg_email.strip(),
-                                "phone": reg_phone.strip(),
-                                "user_type": reg_type,
-                                "address": reg_address.strip()
-                            }
-                            res = requests.post(f"{API_BASE_URL}/api/users", json=payload, timeout=15).json()
-                            if res.get("success"):
-                                st.success("রেজিস্ট্রেশন সফল হয়েছে! আপনার তথ্য ডাটাবেসে সেভ করা হয়েছে।")
-                            else:
-                                st.error(f"রেজিস্ট্রেশন ব্যর্থ হয়েছে: {res.get('error', 'Unknown Error')}")
-                        except Exception as e:
-                            st.error(f"ব্যাকএন্ড সার্ভারে কানেক্ট করা যাচ্ছে না! (Error: {e})")
+                        st.session_state["registered_accounts"][u] = reg_password
+                        st.success(f"রেজিস্ট্রেশন সফল হয়েছে! এখন '{u}' ও আপনার পাসওয়ার্ড দিয়ে Login ট্যাব থেকে লগইন করুন।")
 
 
 @st.cache_data(ttl=60, show_spinner=False)
