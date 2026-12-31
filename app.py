@@ -15,6 +15,51 @@ st.set_page_config(
     initial_sidebar_state="expanded"       # সাইডবার খোলা থাকবে
 )
 
+# ==========================================
+# আধুনিক UI/UX কাস্টম CSS
+# ==========================================
+st.markdown("""
+<style>
+    /* মূল ব্যাকগ্রাউন্ড ও ফন্ট */
+    .stApp {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    /* কার্ড ও ফর্ম স্টাইল */
+    [data-testid="stForm"] {
+        border-radius: 16px;
+        padding: 24px;
+        border: 1px solid rgba(128, 128, 128, 0.2);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+    /* বাটন স্টাইল */
+    .stButton > button, [data-testid="stFormSubmitButton"] > button {
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.2s ease;
+        border: none;
+        background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+        color: white;
+    }
+    .stButton > button:hover, [data-testid="stFormSubmitButton"] > button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
+    }
+    /* ডাটাফ্রেম ও ইনপুট রাউন্ডেড */
+    [data-testid="stDataFrame"] {
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid rgba(128, 128, 128, 0.2);
+    }
+    .stTextInput > div > div > input, .stSelectbox > div > div {
+        border-radius: 10px;
+    }
+    /* সাইডবার স্টাইল */
+    [data-testid="stSidebar"] {
+        border-right: 1px solid rgba(128, 128, 128, 0.15);
+    }
+</style>
+""", unsafe_allow_html=True)
+
 def get_api_base_url():
     try:
         if "API_BASE_URL" in st.secrets:
