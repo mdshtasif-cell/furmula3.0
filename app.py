@@ -109,6 +109,12 @@ def login_page():
                             st.error(f"ব্যাকএন্ড সার্ভারে কানেক্ট করা যাচ্ছে না! (Error: {e})")
 
 
+@st.cache_data(ttl=60, show_spinner=False)
+def fetch_api_data(endpoint: str):
+    """Fetch data from FastAPI backend with 60s cache for fast table switching."""
+    return requests.get(f"{API_BASE_URL}/api/{endpoint}", timeout=15).json()
+
+
 # ==========================================
 # ৪. মূল অ্যাডমিন ড্যাশবোর্ড ফাংশন
 # ==========================================
@@ -121,8 +127,8 @@ def main_dashboard():
     # 🚨 LOW STOCK ALERT SYSTEM (স্টক অ্যালার্ট)
     # ------------------------------------------
     try:
-        # ব্যাকএন্ডের /api/products থেকে প্রোডাক্টের ডাটা আনা
-        prod_res = requests.get(f"{API_BASE_URL}/api/products").json()
+        # ব্যাকএন্ডের /api/products থেকে প্রোডাক্টের ডাটা আনা (ক্যাশড)
+        prod_res = fetch_api_data("products")
         if prod_res.get("success"):
             products = prod_res.get("data", [])
             # যে সকল প্রোডাক্টের স্টক ৫ বা তার কম, সেগুলোকে ফিল্টার করা
@@ -184,13 +190,14 @@ def main_dashboard():
         col_ref, col_search = st.columns([1, 3])
         with col_ref:
             if st.button("🔄 Refresh Data", use_container_width=True):
+                st.cache_data.clear()
                 st.rerun()
         with col_search:
             search_query = st.text_input("🔍 Search", placeholder="যেকোনো নাম, ইমেইল, আইডি বা শব্দ দিয়ে খুঁজুন...", label_visibility="collapsed")
         
-        # ব্যাকএন্ড থেকে GET রিকোয়েস্টের মাধ্যমে ডাটা লোড করা
+        # ব্যাকএন্ড থেকে GET রিকোয়েস্টের মাধ্যমে ডাটা লোড করা (ক্যাশড)
         try:
-            res = requests.get(f"{API_BASE_URL}/api/{endpoint}").json()
+            res = fetch_api_data(endpoint)
             if res.get("success"):
                 data = res.get("data", [])
                 if data:
