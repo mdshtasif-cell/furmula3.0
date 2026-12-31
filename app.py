@@ -269,8 +269,8 @@ def main_dashboard():
         "Donations": {"endpoint": "donations", "pk": "donation_id"}
     }
 
-    # সাইডবার মেনু ড্রপডাউন
-    selected_option = st.sidebar.selectbox(
+    # সাইডবার মেনু (সব অপশন একবারে দেখা যাবে)
+    selected_option = st.sidebar.radio(
         "📋 মেনু সিলেক্ট করুন", 
         ["📊 View Database Tables", "➕ Add New Data", "✏️ Update Stock & Price", "🗑️ Delete Data", "🔐 Change Password"]
     )
@@ -279,14 +279,17 @@ def main_dashboard():
     # অপশন ১: ডাটা টেবিল ভিউ (View Database Tables)
     # ==========================================
     if selected_option == "📊 View Database Tables":
-        table_name = st.selectbox("কোন টেবিলটি দেখতে চান?", list(TABLES.keys()))
+        col1, col2, _ = st.columns([2, 1, 5])
+        with col1:
+            table_name = st.selectbox("কোন টেবিলটি দেখতে চান?", list(TABLES.keys()))
+        with col2:
+            st.markdown("<div style='margin-top: 28px;'></div>", unsafe_allow_html=True)
+            if st.button("🔄 Refresh"):
+                st.cache_data.clear()
+                st.rerun()
         endpoint = TABLES[table_name]["endpoint"]
         
         st.header(f"📊 {table_name} Table")
-        
-        if st.button("🔄 Refresh Data"):
-            st.cache_data.clear()
-            st.rerun()
         
         # ব্যাকএন্ড থেকে GET রিকোয়েস্টের মাধ্যমে ডাটা লোড করা (ক্যাশড)
         try:
