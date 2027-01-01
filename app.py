@@ -116,7 +116,7 @@ def login_page():
 
         auth_mode = st.radio(
             "অপশন সিলেক্ট করুন",
-            ["Login", "Register"],
+            ["Login", "Sign In"],
             horizontal=True,
             key="auth_mode",
             label_visibility="collapsed"
@@ -143,7 +143,7 @@ def login_page():
 
         else:
             with st.form("register_form"):
-                st.subheader(":material/person_add: Register New Account")
+                st.subheader(":material/person_add: Sign In")
                 reg_username = st.text_input("Username *", placeholder="নতুন ইউজারনেম দিন")
                 reg_password = st.text_input("Password *", type="password", placeholder="পাসওয়ার্ড দিন")
                 reg_confirm = st.text_input("Confirm Password *", type="password", placeholder="পুনরায় পাসওয়ার্ড দিন")
@@ -164,10 +164,13 @@ def login_page():
                         st.rerun()
 
 
-@st.cache_data(ttl=60, show_spinner=False)
+_http_session = requests.Session()
+
+
+@st.cache_data(ttl=300, show_spinner=False)
 def fetch_api_data(endpoint: str):
-    """Fetch data from FastAPI backend with 60s cache for fast table switching."""
-    return requests.get(f"{API_BASE_URL}/api/{endpoint}", timeout=15).json()
+    """Fetch data from FastAPI backend with 300s cache and connection pooling."""
+    return _http_session.get(f"{API_BASE_URL}/api/{endpoint}", timeout=15).json()
 
 
 # ==========================================
@@ -179,7 +182,7 @@ def main_dashboard():
     # ------------------------------------------
     _, col_top_search = st.columns([5, 2])
     with col_top_search:
-        top_search = st.text_input("Search", placeholder="Search database...", label_visibility="collapsed")
+        top_search = st.text_input("Search", placeholder="🔍 Search", label_visibility="collapsed")
     if top_search.strip():
         q = top_search.strip().lower()
         total_matches = 0
