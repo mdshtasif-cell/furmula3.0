@@ -657,7 +657,7 @@ def main_dashboard():
                         if res.get("success"):
                             st.cache_data.clear()
                             st.success("Adoption রেকর্ড সফলভাবে জমা হয়েছে!")
-                            render_receipt("Adoption Slip", {"Pet ID": pet_id, "User ID": user_id, "Adoption Date": adoption_date, "Status": application_status}, f"adoption_{pet_id}_{user_id}.html")
+                            queue_receipt("Adoption Slip", {"Pet ID": pet_id, "User ID": user_id, "Adoption Date": adoption_date, "Status": application_status}, f"adoption_{pet_id}_{user_id}.html")
                         else:
                             st.error(f"এরর: {res.get('error')}")
                     except Exception as e:
@@ -708,7 +708,7 @@ def main_dashboard():
                         if res.get("success"):
                             st.cache_data.clear()
                             st.success("Appointment সফলভাবে বুক করা হয়েছে!")
-                            render_receipt("Appointment Slip", {"Pet ID": pet_id, "Vet ID": vet_id, "Appointment Date": appointment_date, "Reason": reason}, f"appointment_{pet_id}_{vet_id}.html")
+                            queue_receipt("Appointment Slip", {"Pet ID": pet_id, "Vet ID": vet_id, "Appointment Date": appointment_date, "Reason": reason}, f"appointment_{pet_id}_{vet_id}.html")
                         else:
                             st.error(f"এরর: {res.get('error')}")
                     except Exception as e:
@@ -735,7 +735,7 @@ def main_dashboard():
                         if res.get("success"):
                             st.cache_data.clear()
                             st.success("Medical Record সফলভাবে সেভ হয়েছে!")
-                            render_receipt("Treatment Slip", {"Pet ID": pet_id, "Treatment Date": treatment_date, "Diagnosis": diagnosis, "Vaccine Given": vaccine_given}, f"treatment_{pet_id}.html")
+                            queue_receipt("Treatment Slip", {"Pet ID": pet_id, "Treatment Date": treatment_date, "Diagnosis": diagnosis, "Vaccine Given": vaccine_given}, f"treatment_{pet_id}.html")
                         else:
                             st.error(f"এরর: {res.get('error')}")
                     except Exception as e:
@@ -884,7 +884,7 @@ def main_dashboard():
                         if res.get("success"):
                             st.cache_data.clear()
                             st.success("Donation রেকর্ড সফলভাবে যোগ হয়েছে!")
-                            render_receipt("Donation Receipt", {"Donor User ID": user_id, "Amount (BDT)": f"{amount:.2f}", "Payment Method": payment_method, "Donation Date": donation_date}, f"donation_{user_id}.html")
+                            queue_receipt("Donation Receipt", {"Donor User ID": user_id, "Amount (BDT)": f"{amount:.2f}", "Payment Method": payment_method, "Donation Date": donation_date}, f"donation_{user_id}.html")
                         else:
                             st.error(f"এরর: {res.get('error')}")
                     except Exception as e:
