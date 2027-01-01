@@ -149,6 +149,20 @@ def login_page():
         st.markdown(
             """
             <style>
+            .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
+                background-color: #0e1117 !important;
+                color: #fafafa !important;
+            }
+            .stApp h1, .stApp h2, .stApp h3, .stApp p, .stApp label, .stApp span {
+                color: #fafafa !important;
+            }
+            input, textarea,
+            [data-baseweb="input"], [data-baseweb="input"] > div, [data-baseweb="input"] input,
+            [data-baseweb="base-input"] {
+                background-color: #262730 !important;
+                color: #fafafa !important;
+                -webkit-text-fill-color: #fafafa !important;
+            }
             .st-key-dm_btn_login button {
                 background-color: #1e293b !important;
                 border: 2px solid #0e7490 !important;
@@ -486,6 +500,36 @@ def main_dashboard():
         st.markdown(
             """
             <style>
+            .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
+                background-color: #0e1117 !important;
+                color: #fafafa !important;
+            }
+            [data-testid="stSidebar"] {
+                background-color: #262730 !important;
+                color: #fafafa !important;
+            }
+            .stApp h1, .stApp h2, .stApp h3, .stApp p, .stApp label, .stApp span,
+            [data-testid="stSidebar"] h1, [data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3,
+            [data-testid="stSidebar"] p, [data-testid="stSidebar"] label, [data-testid="stSidebar"] span {
+                color: #fafafa !important;
+            }
+            [data-testid="stDataFrame"] {
+                filter: invert(0.93) hue-rotate(180deg);
+            }
+            [data-testid="stAlert"], [data-testid="stAlert"] > div {
+                background-color: #1f2937 !important;
+                color: #fafafa !important;
+            }
+            input, textarea,
+            [data-baseweb="input"], [data-baseweb="input"] > div, [data-baseweb="input"] input,
+            [data-baseweb="textarea"], [data-baseweb="textarea"] > div, [data-baseweb="textarea"] textarea,
+            [data-baseweb="base-input"], [data-baseweb="select"] > div,
+            [data-testid="stDateInput"] > div, [data-testid="stDateInput"] input,
+            [data-testid="stTextArea"] textarea {
+                background-color: #262730 !important;
+                color: #fafafa !important;
+                -webkit-text-fill-color: #fafafa !important;
+            }
             .st-key-dm_btn_dash button {
                 background-color: #1e293b !important;
                 border: 2px solid #0e7490 !important;
