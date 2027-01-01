@@ -252,7 +252,8 @@ def main_dashboard():
                     if matches:
                         total_matches += len(matches)
                         st.markdown(f":material/folder: **{t_name}** ({len(matches)})")
-                        st.dataframe(matches, use_container_width=True)
+                        clean_matches = [{k: v for k, v in r.items() if k != "owner_username"} for r in matches]
+                        st.dataframe(clean_matches, use_container_width=True)
             except Exception:
                 pass
         if total_matches == 0:
@@ -371,7 +372,8 @@ def main_dashboard():
                 st.cache_data.clear()
                 data = res.get("data", [])
                 if data:
-                    st.dataframe(data, use_container_width=True)  # ডাটা গ্রিড আকারে দেখাবে
+                    clean_data = [{k: v for k, v in r.items() if k != "owner_username"} for r in data]
+                    st.dataframe(clean_data, use_container_width=True)  # ডাটা গ্রিড আকারে দেখাবে
                     st.caption(f"মোট রেকর্ড: {len(data)}")
                 else:
                     st.info(f"'{table_name}' টেবিলে কোনো ডাটা পাওয়া যায়নি।")
