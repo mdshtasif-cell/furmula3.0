@@ -186,6 +186,18 @@ def get_lookup(endpoint: str, pk: str, label_key: str) -> dict:
         return {}
 
 
+def record_exists(endpoint: str, field: str, value: str) -> bool:
+    """Check if a record with the given field value (case-insensitive) already exists."""
+    val = value.strip().lower()
+    if not val:
+        return False
+    try:
+        rows = fetch_api_data(endpoint).get("data", [])
+        return any(str(r.get(field, "")).strip().lower() == val for r in rows)
+    except Exception:
+        return False
+
+
 # ==========================================
 # ৪. মূল অ্যাডমিন ড্যাশবোর্ড ফাংশন
 # ==========================================
@@ -388,6 +400,9 @@ def main_dashboard():
                 
                 submitted = st.form_submit_button("Save Breed")
                 if submitted:
+                    if record_exists("breeds", "breed_name", breed_name):
+                        st.warning(f"'{breed_name}' ইতিমধ্যেই ডাটাবেজে আছে! (Already exists)")
+                        st.stop()
                     payload = {"breed_name": breed_name, "species": species}
                     try:
                         res = requests.post(f"{API_BASE_URL}/api/breeds", json=payload).json()
@@ -531,6 +546,9 @@ def main_dashboard():
                 
                 submitted = st.form_submit_button("Save Category")
                 if submitted:
+                    if record_exists("categories", "category_name", category_name):
+                        st.warning(f"'{category_name}' ক্যাটাগরিটি ইতিমধ্যেই আছে! (Already exists)")
+                        st.stop()
                     payload = {"category_name": category_name}
                     try:
                         res = requests.post(f"{API_BASE_URL}/api/categories", json=payload).json()
