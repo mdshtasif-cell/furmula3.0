@@ -142,7 +142,7 @@ def get_users(x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor(dictionary=True) # dictionary=True দিলে রেজাল্ট JSON ফরম্যাটে আসে
-        cursor.execute("SELECT * FROM Users")
+        cursor.execute("SELECT * FROM Users WHERE owner_username = %s", (x_owner_user,))
         data = cursor.fetchall()
         cursor.close()
         db.close()
@@ -190,7 +190,7 @@ def get_breeds(x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor(dictionary=True)
-        cursor.execute("SELECT * FROM Breeds")
+        cursor.execute("SELECT * FROM Breeds WHERE owner_username = %s", (x_owner_user,))
         data = cursor.fetchall()
         cursor.close()
         db.close()
@@ -238,7 +238,7 @@ def get_pets(x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor(dictionary=True)
-        cursor.execute("SELECT * FROM Pets")
+        cursor.execute("SELECT * FROM Pets WHERE owner_username = %s", (x_owner_user,))
         data = cursor.fetchall()
         cursor.close()
         db.close()
@@ -286,7 +286,7 @@ def get_adoptions(x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor(dictionary=True)
-        cursor.execute("SELECT * FROM Adoptions")
+        cursor.execute("SELECT * FROM Adoptions WHERE owner_username = %s", (x_owner_user,))
         data = cursor.fetchall()
         cursor.close()
         db.close()
@@ -338,7 +338,7 @@ def get_vets(x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor(dictionary=True)
-        cursor.execute("SELECT * FROM Vets_Doctors")
+        cursor.execute("SELECT * FROM Vets_Doctors WHERE owner_username = %s", (x_owner_user,))
         data = cursor.fetchall()
         cursor.close()
         db.close()
@@ -386,7 +386,7 @@ def get_appointments(x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor(dictionary=True)
-        cursor.execute("SELECT * FROM Appointments")
+        cursor.execute("SELECT * FROM Appointments WHERE owner_username = %s", (x_owner_user,))
         data = cursor.fetchall()
         cursor.close()
         db.close()
@@ -438,7 +438,7 @@ def get_medical_records(x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor(dictionary=True)
-        cursor.execute("SELECT * FROM Medical_Records")
+        cursor.execute("SELECT * FROM Medical_Records WHERE owner_username = %s", (x_owner_user,))
         data = cursor.fetchall()
         cursor.close()
         db.close()
@@ -489,7 +489,7 @@ def get_categories(x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor(dictionary=True)
-        cursor.execute("SELECT * FROM Product_Categories")
+        cursor.execute("SELECT * FROM Product_Categories WHERE owner_username = %s", (x_owner_user,))
         data = cursor.fetchall()
         cursor.close()
         db.close()
@@ -537,7 +537,7 @@ def get_products(x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor(dictionary=True)
-        cursor.execute("SELECT * FROM Pet_Products")
+        cursor.execute("SELECT * FROM Pet_Products WHERE owner_username = %s", (x_owner_user,))
         data = cursor.fetchall()
         cursor.close()
         db.close()
@@ -630,7 +630,7 @@ def get_orders(x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor(dictionary=True)
-        cursor.execute("SELECT * FROM Orders")
+        cursor.execute("SELECT * FROM Orders WHERE owner_username = %s", (x_owner_user,))
         data = cursor.fetchall()
         cursor.close()
         db.close()
@@ -710,7 +710,7 @@ def get_order_items(x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor(dictionary=True)
-        cursor.execute("SELECT * FROM Order_Items")
+        cursor.execute("SELECT * FROM Order_Items WHERE owner_username = %s", (x_owner_user,))
         data = cursor.fetchall()
         cursor.close()
         db.close()
@@ -744,7 +744,7 @@ def get_donations(x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor(dictionary=True)
-        cursor.execute("SELECT * FROM Donations")
+        cursor.execute("SELECT * FROM Donations WHERE owner_username = %s", (x_owner_user,))
         data = cursor.fetchall()
         cursor.close()
         db.close()
