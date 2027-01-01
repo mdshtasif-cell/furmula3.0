@@ -118,8 +118,8 @@ def login_page():
             .stApp h1, .stApp h2, .stApp h3, .stApp p, .stApp label, .stApp span {
                 color: #111827 !important;
             }
-            [data-testid="stToggle"] label[data-baseweb="checkbox"] > div:first-of-type,
-            [data-testid="stCheckbox"] label[data-baseweb="checkbox"] > div:first-of-type {
+            [data-testid="stToggle"] label > div:first-child,
+            [data-testid="stCheckbox"] label > div:first-child {
                 background-color: #111827 !important;
                 border: 1px solid #111827 !important;
             }
@@ -131,8 +131,8 @@ def login_page():
         st.markdown(
             """
             <style>
-            [data-testid="stToggle"] label[data-baseweb="checkbox"] > div:first-of-type,
-            [data-testid="stCheckbox"] label[data-baseweb="checkbox"] > div:first-of-type {
+            [data-testid="stToggle"] label > div:first-child,
+            [data-testid="stCheckbox"] label > div:first-child {
                 background-color: #ffffff !important;
                 border: 1px solid #ffffff !important;
             }
@@ -395,8 +395,8 @@ def main_dashboard():
                 color: #111827 !important;
                 -webkit-text-fill-color: #111827 !important;
             }
-            [data-testid="stToggle"] label[data-baseweb="checkbox"] > div:first-of-type,
-            [data-testid="stCheckbox"] label[data-baseweb="checkbox"] > div:first-of-type {
+            [data-testid="stToggle"] label > div:first-child,
+            [data-testid="stCheckbox"] label > div:first-child {
                 background-color: #111827 !important;
                 border: 1px solid #111827 !important;
             }
@@ -408,8 +408,8 @@ def main_dashboard():
         st.markdown(
             """
             <style>
-            [data-testid="stToggle"] label[data-baseweb="checkbox"] > div:first-of-type,
-            [data-testid="stCheckbox"] label[data-baseweb="checkbox"] > div:first-of-type {
+            [data-testid="stToggle"] label > div:first-child,
+            [data-testid="stCheckbox"] label > div:first-child {
                 background-color: #ffffff !important;
                 border: 1px solid #ffffff !important;
             }
