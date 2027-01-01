@@ -577,19 +577,23 @@ def main_dashboard():
                 payload = {"product_name": product_name.strip(), "price": price, "category_id": category_id, "stock_quantity": stock_qty}
                 try:
                     if existing_prod:
+                        new_stock = int(existing_prod.get("stock_quantity", 0)) + int(stock_qty)
                         res = requests.put(
                             f"{API_BASE_URL}/api/products/{existing_prod['product_id']}",
-                            json={"price": price, "stock_quantity": stock_qty},
+                            json={"price": price, "stock_quantity": new_stock},
                         ).json()
-                        if not res.get("success"):
-                            res = requests.post(f"{API_BASE_URL}/api/products", json=payload).json()
+                        if res.get("success"):
+                            st.cache_data.clear()
+                            st.success(f"Product restocked! +{stock_qty} যোগ হয়ে মোট স্টক: {new_stock}")
+                        else:
+                            st.error(f"এরর: {res.get('error')}")
                     else:
                         res = requests.post(f"{API_BASE_URL}/api/products", json=payload).json()
-                    if res.get("success"):
-                        st.cache_data.clear()
-                        st.success("Product সফলভাবে আপডেট/যুক্ত হয়েছে!" if existing_prod else "Product সফলভাবে ডাটাবেজে যুক্ত হয়েছে!")
-                    else:
-                        st.error(f"এরর: {res.get('error')}")
+                        if res.get("success"):
+                            st.cache_data.clear()
+                            st.success("Product সফলভাবে ডাটাবেজে যুক্ত হয়েছে!")
+                        else:
+                            st.error(f"এরর: {res.get('error')}")
                 except Exception as e:
                     st.error(f"Error: {e}")
 
