@@ -446,7 +446,7 @@ def main_dashboard():
                 color: #111827 !important;
             }
             [data-testid="stDataFrame"] {
-                filter: invert(0.88) hue-rotate(180deg);
+                filter: brightness(0.95);
             }
             [data-testid="stAlert"], [data-testid="stAlert"] > div {
                 background-color: #f3f4f6 !important;
