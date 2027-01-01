@@ -161,7 +161,8 @@ def login_page():
                         st.warning("এই ইউজারনেমটি ইতিমধ্যেই আছে! অন্য একটি ইউজারনেম দিন অথবা লগইন করুন।")
                     else:
                         st.session_state["registered_accounts"][u] = reg_password
-                        st.session_state["auth_mode"] = "Login"
+                        st.session_state["logged_in"] = True
+                        st.session_state["current_user"] = u
                         st.rerun()
 
 
