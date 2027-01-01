@@ -689,7 +689,7 @@ def main_dashboard():
     # অপশন ২ক: প্রোডাক্টের স্টক ও দাম আপডেট (Update Stock & Price)
     # ==========================================
     elif selected_option == "Update Stock & Price":
-        st.header(":material/edit: Update Product Stock & Price")
+        st.header(":material/edit: Restock Product")
         try:
             prod_res = requests.get(f"{API_BASE_URL}/api/products").json()
             products = prod_res.get("data", []) if prod_res.get("success") else []
