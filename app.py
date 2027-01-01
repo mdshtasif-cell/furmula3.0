@@ -209,6 +209,7 @@ def main_dashboard():
             try:
                 res = fetch_api_data(ep)
                 if res.get("success"):
+                    st.cache_data.clear()
                     rows = res.get("data", [])
                     matches = [r for r in rows if any(q in str(v).lower() for v in r.values() if v is not None)]
                     if matches:
@@ -330,6 +331,7 @@ def main_dashboard():
         try:
             res = fetch_api_data(endpoint)
             if res.get("success"):
+                st.cache_data.clear()
                 data = res.get("data", [])
                 if data:
                     st.dataframe(data, use_container_width=True)  # ডাটা গ্রিড আকারে দেখাবে
@@ -370,6 +372,7 @@ def main_dashboard():
                     try:
                         res = requests.post(f"{API_BASE_URL}/api/users", json=payload).json()
                         if res.get("success"):
+                            st.cache_data.clear()
                             st.success("User সফলভাবে ডাটাবেজে তৈরি হয়েছে!")
                         else:
                             st.error(f"এরর: {res.get('error')}")
@@ -389,6 +392,7 @@ def main_dashboard():
                     try:
                         res = requests.post(f"{API_BASE_URL}/api/breeds", json=payload).json()
                         if res.get("success"):
+                            st.cache_data.clear()
                             st.success("Breed সফলভাবে সেভ হয়েছে!")
                         else:
                             st.error(f"এরর: {res.get('error')}")
@@ -414,6 +418,7 @@ def main_dashboard():
                     try:
                         res = requests.post(f"{API_BASE_URL}/api/pets", json=payload).json()
                         if res.get("success"):
+                            st.cache_data.clear()
                             st.success("Pet সফলভাবে ডাটাবেজে সেভ হয়েছে!")
                         else:
                             st.error(f"এরর: {res.get('error')}")
@@ -438,6 +443,7 @@ def main_dashboard():
                     try:
                         res = requests.post(f"{API_BASE_URL}/api/adoptions", json=payload).json()
                         if res.get("success"):
+                            st.cache_data.clear()
                             st.success("Adoption রেকর্ড সফলভাবে জমা হয়েছে!")
                         else:
                             st.error(f"এরর: {res.get('error')}")
@@ -459,6 +465,7 @@ def main_dashboard():
                     try:
                         res = requests.post(f"{API_BASE_URL}/api/vets", json=payload).json()
                         if res.get("success"):
+                            st.cache_data.clear()
                             st.success("Vet তথ্য সফলভাবে যুক্ত হয়েছে!")
                         else:
                             st.error(f"এরর: {res.get('error')}")
@@ -483,6 +490,7 @@ def main_dashboard():
                     try:
                         res = requests.post(f"{API_BASE_URL}/api/appointments", json=payload).json()
                         if res.get("success"):
+                            st.cache_data.clear()
                             st.success("Appointment সফলভাবে বুক করা হয়েছে!")
                         else:
                             st.error(f"এরর: {res.get('error')}")
@@ -508,6 +516,7 @@ def main_dashboard():
                     try:
                         res = requests.post(f"{API_BASE_URL}/api/medical-records", json=payload).json()
                         if res.get("success"):
+                            st.cache_data.clear()
                             st.success("Medical Record সফলভাবে সেভ হয়েছে!")
                         else:
                             st.error(f"এরর: {res.get('error')}")
@@ -526,6 +535,7 @@ def main_dashboard():
                     try:
                         res = requests.post(f"{API_BASE_URL}/api/categories", json=payload).json()
                         if res.get("success"):
+                            st.cache_data.clear()
                             st.success("Category সফলভাবে যোগ হয়েছে!")
                         else:
                             st.error(f"এরর: {res.get('error')}")
@@ -625,6 +635,7 @@ def main_dashboard():
                     try:
                         res = requests.post(f"{API_BASE_URL}/api/donations", json=payload).json()
                         if res.get("success"):
+                            st.cache_data.clear()
                             st.success("Donation রেকর্ড সফলভাবে যোগ হয়েছে!")
                         else:
                             st.error(f"এরর: {res.get('error')}")
@@ -666,6 +677,7 @@ def main_dashboard():
                     try:
                         res = requests.put(f"{API_BASE_URL}/api/products/{selected_prod['product_id']}", json=payload).json()
                         if res.get("success"):
+                            st.cache_data.clear()
                             st.success("Product-এর দাম ও স্টক সফলভাবে আপডেট হয়েছে!")
                             st.rerun()
                         else:
@@ -693,6 +705,7 @@ def main_dashboard():
                 # DELETE API কল করা
                 res = requests.delete(f"{API_BASE_URL}/api/{endpoint}/{del_id}").json()
                 if res.get("success"):
+                    st.cache_data.clear()
                     st.success(f"{del_type} ID {del_id} সফলভাবে মুছে ফেলা হয়েছে!")
                 else:
                     st.error(f"এরর: {res.get('error')}")
