@@ -177,6 +177,15 @@ def fetch_api_data(endpoint: str):
     return _http_session.get(f"{API_BASE_URL}/api/{endpoint}", timeout=15).json()
 
 
+def get_lookup(endpoint: str, pk: str, label_key: str) -> dict:
+    """Return {id: label} mapping from cached API data."""
+    try:
+        rows = fetch_api_data(endpoint).get("data", [])
+        return {r[pk]: r.get(label_key, "") for r in rows if pk in r}
+    except Exception:
+        return {}
+
+
 # ==========================================
 # ৪. মূল অ্যাডমিন ড্যাশবোর্ড ফাংশন
 # ==========================================
@@ -526,26 +535,28 @@ def main_dashboard():
         # ৯. পেট প্রোডাক্টস (পণ্য) ফর্ম
         elif add_type == "Pet Products":
             st.subheader(":material/add_circle: Add Pet Product")
-            with st.form("add_product_form"):
-                col_a, col_b = st.columns(2)
-                with col_a:
-                    product_name = st.text_input("Product Name")
-                    price = st.number_input("Price (BDT)", min_value=0.0, value=500.0)
-                with col_b:
-                    category_id = st.number_input("Category ID", min_value=1, value=1)
-                    stock_qty = st.number_input("Stock Quantity", min_value=0, value=10)
-                
-                submitted = st.form_submit_button("Save Product")
-                if submitted:
-                    payload = {"product_name": product_name, "price": price, "category_id": category_id, "stock_quantity": stock_qty}
-                    try:
-                        res = requests.post(f"{API_BASE_URL}/api/products", json=payload).json()
-                        if res.get("success"):
-                            st.success("Product সফলভাবে ডাটাবেজে যুক্ত হয়েছে!")
-                        else:
-                            st.error(f"এরর: {res.get('error')}")
-                    except Exception as e:
-                        st.error(f"Error: {e}")
+            cat_map = get_lookup("categories", "category_id", "category_name")
+            col_a, col_b = st.columns(2)
+            with col_a:
+                product_name = st.text_input("Product Name")
+                price = st.number_input("Price (BDT)", min_value=0.0, value=500.0)
+            with col_b:
+                category_id = st.number_input("Category ID", min_value=1, value=1)
+                if category_id in cat_map:
+                    st.caption(f"Category: {cat_map[category_id]}")
+                stock_qty = st.number_input("Stock Quantity", min_value=0, value=10)
+            
+            if st.button("Save Product", type="primary"):
+                payload = {"product_name": product_name, "price": price, "category_id": category_id, "stock_quantity": stock_qty}
+                try:
+                    res = requests.post(f"{API_BASE_URL}/api/products", json=payload).json()
+                    if res.get("success"):
+                        st.cache_data.clear()
+                        st.success("Product সফলভাবে ডাটাবেজে যুক্ত হয়েছে!")
+                    else:
+                        st.error(f"এরর: {res.get('error')}")
+                except Exception as e:
+                    st.error(f"Error: {e}")
 
         # ১০. অর্ডার ও অর্ডার আইটেম যুক্ত করার কম্বাইন্ড ফর্ম
         elif add_type == "Orders":
@@ -557,6 +568,9 @@ def main_dashboard():
             col_a, col_b = st.columns(2)
             with col_a:
                 user_id = st.number_input("User ID", min_value=1, value=1, step=1)
+                user_map = get_lookup("users", "user_id", "full_name")
+                if user_id in user_map:
+                    st.caption(f"User: {user_map[user_id]}")
                 col_b1, col_b2 = st.columns(2)
                 with col_b1:
                     product_id = st.number_input("Product ID", min_value=1, value=1, step=1)
