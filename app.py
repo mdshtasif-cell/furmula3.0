@@ -460,7 +460,7 @@ def main_dashboard():
                 color: #111827 !important;
             }
             [data-testid="stDataFrame"] {
-                filter: brightness(0.88) contrast(1.05);
+                filter: brightness(0.78) contrast(1.1);
             }
             [data-testid="stAlert"], [data-testid="stAlert"] > div {
                 background-color: #f3f4f6 !important;
