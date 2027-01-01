@@ -465,10 +465,12 @@ def main_dashboard():
                 color: #111827 !important;
                 -webkit-text-fill-color: #111827 !important;
             }
-            [data-testid="stDateInput"] > div, [data-testid="stDateInput"] input {
+            [data-testid="stDateInput"] > div, [data-testid="stDateInput"] input,
+            [data-testid="stDateInput"] * {
                 background-color: #1f2937 !important;
                 color: #ffffff !important;
                 -webkit-text-fill-color: #ffffff !important;
+                fill: #ffffff !important;
             }
             [data-baseweb="input"] button, [data-baseweb="input"] button svg {
                 color: #ffffff !important;
