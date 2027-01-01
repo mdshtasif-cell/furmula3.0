@@ -368,6 +368,12 @@ def main_dashboard():
             [data-testid="stDataFrame"] {
                 filter: invert(0.93) hue-rotate(180deg);
             }
+            input, textarea, [data-baseweb="input"] input, [data-baseweb="textarea"] textarea,
+            [data-baseweb="base-input"], [data-baseweb="select"] > div {
+                background-color: #f9fafb !important;
+                color: #111827 !important;
+                -webkit-text-fill-color: #111827 !important;
+            }
             </style>
             """,
             unsafe_allow_html=True,
