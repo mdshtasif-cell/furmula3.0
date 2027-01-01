@@ -103,11 +103,15 @@ if "current_user" not in st.session_state:
 # ৩. অ্যাডমিন লগইন পেজ (UI ও সিকিউরিটি ফিল্টার)
 # ==========================================
 def login_page():
-    _, col_dm = st.columns([6, 1])
+    if "dark_mode" not in st.session_state:
+        st.session_state["dark_mode"] = True
+    _, col_dm = st.columns([8, 1])
     with col_dm:
-        dm = st.toggle("Dark Mode", value=st.session_state.get("dark_mode", True), key="dark_mode_login")
-        st.session_state["dark_mode"] = dm
-    if not dm:
+        dm = st.session_state["dark_mode"]
+        if st.button("", icon=":material/light_mode:" if dm else ":material/dark_mode:", key="dm_btn_login"):
+            st.session_state["dark_mode"] = not dm
+            st.rerun()
+    if not st.session_state["dark_mode"]:
         st.markdown(
             """
             <style>
@@ -118,9 +122,13 @@ def login_page():
             .stApp h1, .stApp h2, .stApp h3, .stApp p, .stApp label, .stApp span {
                 color: #111827 !important;
             }
-            label[data-baseweb="checkbox"] > input + div {
-                background-color: #111827 !important;
-                border-color: #111827 !important;
+            .st-key-dm_btn_login button {
+                background-color: #ffffff !important;
+                border: 1.5px solid #e2e8f0 !important;
+                border-radius: 12px !important;
+                color: #1e293b !important;
+                padding: 8px 12px !important;
+                box-shadow: 0 2px 6px rgba(0,0,0,0.06) !important;
             }
             </style>
             """,
@@ -130,9 +138,12 @@ def login_page():
         st.markdown(
             """
             <style>
-            label[data-baseweb="checkbox"] > input + div {
-                background-color: #ffffff !important;
-                border-color: #ffffff !important;
+            .st-key-dm_btn_login button {
+                background-color: #1e293b !important;
+                border: 2px solid #0e7490 !important;
+                border-radius: 12px !important;
+                color: #facc15 !important;
+                padding: 8px 12px !important;
             }
             </style>
             """,
@@ -362,9 +373,13 @@ def main_dashboard():
         st.session_state["logged_in"] = False
         st.rerun()  # লগইন পেজে ফিরিয়ে দেবে
 
-    dark_mode = st.sidebar.toggle("Dark Mode", value=st.session_state.get("dark_mode", True), key="dark_mode_sidebar")
-    st.session_state["dark_mode"] = dark_mode
-    if not dark_mode:
+    if "dark_mode" not in st.session_state:
+        st.session_state["dark_mode"] = True
+    dm = st.session_state["dark_mode"]
+    if st.sidebar.button("", icon=":material/light_mode:" if dm else ":material/dark_mode:", key="dm_btn_sidebar"):
+        st.session_state["dark_mode"] = not dm
+        st.rerun()
+    if not st.session_state["dark_mode"]:
         st.markdown(
             """
             <style>
@@ -393,9 +408,13 @@ def main_dashboard():
                 color: #111827 !important;
                 -webkit-text-fill-color: #111827 !important;
             }
-            label[data-baseweb="checkbox"] > input + div {
-                background-color: #111827 !important;
-                border-color: #111827 !important;
+            .st-key-dm_btn_sidebar button {
+                background-color: #ffffff !important;
+                border: 1.5px solid #e2e8f0 !important;
+                border-radius: 12px !important;
+                color: #1e293b !important;
+                padding: 8px 12px !important;
+                box-shadow: 0 2px 6px rgba(0,0,0,0.06) !important;
             }
             </style>
             """,
@@ -405,9 +424,12 @@ def main_dashboard():
         st.markdown(
             """
             <style>
-            label[data-baseweb="checkbox"] > input + div {
-                background-color: #ffffff !important;
-                border-color: #ffffff !important;
+            .st-key-dm_btn_sidebar button {
+                background-color: #1e293b !important;
+                border: 2px solid #0e7490 !important;
+                border-radius: 12px !important;
+                color: #facc15 !important;
+                padding: 8px 12px !important;
             }
             </style>
             """,
