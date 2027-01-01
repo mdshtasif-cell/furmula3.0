@@ -103,6 +103,25 @@ if "current_user" not in st.session_state:
 # ৩. অ্যাডমিন লগইন পেজ (UI ও সিকিউরিটি ফিল্টার)
 # ==========================================
 def login_page():
+    _, col_dm = st.columns([6, 1])
+    with col_dm:
+        dm = st.toggle("Dark Mode", value=st.session_state.get("dark_mode", True), key="dark_mode_login")
+        st.session_state["dark_mode"] = dm
+    if not dm:
+        st.markdown(
+            """
+            <style>
+            .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
+                background-color: #ffffff !important;
+                color: #111827 !important;
+            }
+            .stApp h1, .stApp h2, .stApp h3, .stApp p, .stApp label, .stApp span {
+                color: #111827 !important;
+            }
+            </style>
+            """,
+            unsafe_allow_html=True,
+        )
     # টাইটেল এবং সাবটাইটেল ডিজাইন
     st.markdown("<br><br>", unsafe_allow_html=True)
     st.markdown("<h1 style='text-align: center;'>FurMula3.0 Management Portal</h1>", unsafe_allow_html=True)
@@ -327,7 +346,8 @@ def main_dashboard():
         st.session_state["logged_in"] = False
         st.rerun()  # লগইন পেজে ফিরিয়ে দেবে
 
-    dark_mode = st.sidebar.toggle("Dark Mode", value=True)
+    dark_mode = st.sidebar.toggle("Dark Mode", value=st.session_state.get("dark_mode", True), key="dark_mode_sidebar")
+    st.session_state["dark_mode"] = dark_mode
     if not dark_mode:
         st.markdown(
             """
@@ -344,6 +364,9 @@ def main_dashboard():
             [data-testid="stSidebar"] h1, [data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3,
             [data-testid="stSidebar"] p, [data-testid="stSidebar"] label, [data-testid="stSidebar"] span {
                 color: #111827 !important;
+            }
+            [data-testid="stDataFrame"] {
+                filter: invert(0.93) hue-rotate(180deg);
             }
             </style>
             """,
