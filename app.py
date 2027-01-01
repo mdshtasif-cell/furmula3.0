@@ -261,7 +261,7 @@ def main_dashboard():
         st.stop()
 
     # ড্যাশবোর্ড হেডার ও মডার্ন মেট্রিক কার্ড
-    st.title(":material/pets: FurMula3 Dashboard")
+    st.title(":material/pets: FurMula3.0 Dashboard")
 
     m1, m2, m3, m4 = st.columns(4)
     try:
