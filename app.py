@@ -553,11 +553,20 @@ def main_dashboard():
                 if category_id in cat_map:
                     st.caption(f"Category: {cat_map[category_id]}")
                 stock_qty = st.number_input("Stock Quantity", min_value=0, value=10)
-            matched_prod = next((p for p in products_list if p.get("category_id") == category_id), None)
-            default_name = matched_prod.get("product_name", "") if matched_prod else ""
-            default_price = float(matched_prod.get("price", 500.0)) if matched_prod else 500.0
+            cat_products = [p for p in products_list if p.get("category_id") == category_id]
+            cat_product_names = [p.get("product_name", "") for p in cat_products if p.get("product_name")]
             with col_a:
-                product_name = st.text_input("Product Name", value=default_name)
+                selected_prod_opt = st.selectbox(
+                    "Product Name",
+                    options=cat_product_names + ["+ Add New Product"],
+                )
+                if selected_prod_opt == "+ Add New Product":
+                    product_name = st.text_input("New Product Name", placeholder="নতুন প্রোডাক্টের নাম লিখুন")
+                    default_price = 500.0
+                else:
+                    product_name = selected_prod_opt
+                    matched_prod = next((p for p in cat_products if p.get("product_name") == selected_prod_opt), None)
+                    default_price = float(matched_prod.get("price", 500.0)) if matched_prod else 500.0
                 price = st.number_input("Price (BDT)", min_value=0.0, value=default_price)
             
             if st.button("Save Product", type="primary"):
