@@ -376,7 +376,11 @@ def main_dashboard():
                 else:
                     st.info(f"'{table_name}' টেবিলে কোনো ডাটা পাওয়া যায়নি।")
             else:
-                st.error(f"ডাটা লোড করতে সমস্যা হয়েছে: {res.get('error', 'Unknown Error')}")
+                err_msg = str(res.get("error", ""))
+                if "owner_username" in err_msg:
+                    st.info(f"'{table_name}' টেবিলটি খালি (Empty)। অনুগ্রহ করে নতুন ডাটা যোগ করুন।")
+                else:
+                    st.error(f"ডাটা লোড করতে সমস্যা হয়েছে: {err_msg or 'Unknown Error'}")
         except Exception as e:
             st.error(f"ব্যাকএন্ড সার্ভারে কানেক্ট করা যাচ্ছে না! (Error: {e})")
 
