@@ -203,7 +203,7 @@ def main_dashboard():
                 pass
         if total_matches == 0:
             st.warning(f"'{top_search}' এর সাথে মিলে এমন কোনো ডাটা পাওয়া যায়নি।")
-        st.markdown("---")
+        st.stop()
 
     # ড্যাশবোর্ড হেডার ও মডার্ন মেট্রিক কার্ড
     st.title("🐾 FurMula3 Management Dashboard")
