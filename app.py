@@ -248,7 +248,27 @@ def main_dashboard():
     # ------------------------------------------
     # সাইডবার নেভিগেশন ও প্রোফাইল
     # ------------------------------------------
-    st.sidebar.markdown(f"### User: `{st.session_state['admin_username']}`")
+    st.sidebar.markdown(
+        """
+        <style>
+        [data-testid="stSidebar"] [role="radiogroup"] label {
+            padding: 6px 10px;
+            border-radius: 8px;
+            transition: box-shadow 0.2s ease, background-color 0.2s ease;
+            margin-bottom: 4px;
+        }
+        [data-testid="stSidebar"] [role="radiogroup"] label:hover,
+        [data-testid="stSidebar"] [role="radiogroup"] label:active,
+        [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+            background-color: rgba(128, 128, 128, 0.1);
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+    current_user = st.session_state.get("current_user", st.session_state["admin_username"])
+    st.sidebar.markdown(f"### User: `{current_user}`")
     
     # সাইডবারে লগআউট বাটন
     if st.sidebar.button("Logout", use_container_width=True, icon=":material/logout:"):
