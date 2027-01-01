@@ -382,10 +382,12 @@ def main_dashboard():
 
     if "dark_mode" not in st.session_state:
         st.session_state["dark_mode"] = True
-    dm = st.session_state["dark_mode"]
-    if st.sidebar.button("Dark Mode", icon=":material/light_mode:" if dm else ":material/dark_mode:", key="dm_btn_sidebar"):
-        st.session_state["dark_mode"] = not dm
-        st.rerun()
+    _, col_dm = st.columns([8, 1])
+    with col_dm:
+        dm = st.session_state["dark_mode"]
+        if st.button("Dark Mode", icon=":material/light_mode:" if dm else ":material/dark_mode:", key="dm_btn_dash"):
+            st.session_state["dark_mode"] = not dm
+            st.rerun()
     if not st.session_state["dark_mode"]:
         st.markdown(
             """
@@ -415,7 +417,7 @@ def main_dashboard():
                 color: #111827 !important;
                 -webkit-text-fill-color: #111827 !important;
             }
-            .st-key-dm_btn_sidebar button {
+            .st-key-dm_btn_dash button {
                 background-color: #ffffff !important;
                 border: 1.5px solid #e2e8f0 !important;
                 border-radius: 12px !important;
@@ -431,7 +433,7 @@ def main_dashboard():
         st.markdown(
             """
             <style>
-            .st-key-dm_btn_sidebar button {
+            .st-key-dm_btn_dash button {
                 background-color: #1e293b !important;
                 border: 2px solid #0e7490 !important;
                 border-radius: 12px !important;
