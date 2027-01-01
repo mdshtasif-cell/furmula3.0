@@ -138,7 +138,7 @@ def home():
 
 # সকল ইউজার ডাটা রিড করা
 @app.get("/api/users")
-def get_users():
+def get_users(x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor(dictionary=True) # dictionary=True দিলে রেজাল্ট JSON ফরম্যাটে আসে
@@ -152,7 +152,7 @@ def get_users():
 
 # নতুন ইউজার যোগ করা
 @app.post("/api/users")
-def add_user(user: dict):
+def add_user(user: dict, x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor()
@@ -167,7 +167,7 @@ def add_user(user: dict):
 
 # ইউজার মুছে ফেলা
 @app.delete("/api/users/{user_id}")
-def delete_user(user_id: int):
+def delete_user(user_id: int, x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor()
@@ -186,7 +186,7 @@ def delete_user(user_id: int):
 
 # সকল ব্রিডের তালিকা পড়া
 @app.get("/api/breeds")
-def get_breeds():
+def get_breeds(x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor(dictionary=True)
@@ -200,7 +200,7 @@ def get_breeds():
 
 # নতুন ব্রিড যোগ করা
 @app.post("/api/breeds")
-def add_breed(breed: dict):
+def add_breed(breed: dict, x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor()
@@ -215,7 +215,7 @@ def add_breed(breed: dict):
 
 # ব্রিড ডাটা মুছে ফেলা
 @app.delete("/api/breeds/{breed_id}")
-def delete_breed(breed_id: int):
+def delete_breed(breed_id: int, x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor()
@@ -234,7 +234,7 @@ def delete_breed(breed_id: int):
 
 # সকল পেটের তালিকা পড়া
 @app.get("/api/pets")
-def get_pets():
+def get_pets(x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor(dictionary=True)
@@ -248,7 +248,7 @@ def get_pets():
 
 # নতুন পেট যোগ করা
 @app.post("/api/pets")
-def add_pet(pet: dict):
+def add_pet(pet: dict, x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor()
@@ -263,7 +263,7 @@ def add_pet(pet: dict):
 
 # পেট ডাটা মুছে ফেলা
 @app.delete("/api/pets/{pet_id}")
-def delete_pet(pet_id: int):
+def delete_pet(pet_id: int, x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor()
@@ -282,7 +282,7 @@ def delete_pet(pet_id: int):
 
 # সকল অ্যাডাপশন ডাটা পড়া
 @app.get("/api/adoptions")
-def get_adoptions():
+def get_adoptions(x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor(dictionary=True)
@@ -296,7 +296,7 @@ def get_adoptions():
 
 # নতুন অ্যাডাপশন রেকর্ড তৈরি
 @app.post("/api/adoptions")
-def add_adoption(adoption: dict):
+def add_adoption(adoption: dict, x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor()
@@ -315,7 +315,7 @@ def add_adoption(adoption: dict):
 
 # অ্যাডাপশন রেকর্ড মুছে ফেলা
 @app.delete("/api/adoptions/{adoption_id}")
-def delete_adoption(adoption_id: int):
+def delete_adoption(adoption_id: int, x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor()
@@ -334,7 +334,7 @@ def delete_adoption(adoption_id: int):
 
 # সকল ডাক্তারের তালিকা পড়া
 @app.get("/api/vets")
-def get_vets():
+def get_vets(x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor(dictionary=True)
@@ -348,7 +348,7 @@ def get_vets():
 
 # নতুন ডাক্তার যোগ করা
 @app.post("/api/vets")
-def add_vet(vet: dict):
+def add_vet(vet: dict, x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor()
@@ -363,7 +363,7 @@ def add_vet(vet: dict):
 
 # ডাক্তার ডাটা মুছে ফেলা
 @app.delete("/api/vets/{vet_id}")
-def delete_vet(vet_id: int):
+def delete_vet(vet_id: int, x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor()
@@ -382,7 +382,7 @@ def delete_vet(vet_id: int):
 
 # সকল অ্যাপয়েন্টমেন্ট দেখা
 @app.get("/api/appointments")
-def get_appointments():
+def get_appointments(x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor(dictionary=True)
@@ -396,7 +396,7 @@ def get_appointments():
 
 # নতুন অ্যাপয়েন্টমেন্ট সেড্যুল করা
 @app.post("/api/appointments")
-def add_appointment(appointment: dict):
+def add_appointment(appointment: dict, x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor()
@@ -415,7 +415,7 @@ def add_appointment(appointment: dict):
 
 # অ্যাপয়েন্টমেন্ট মুছে ফেলা
 @app.delete("/api/appointments/{appointment_id}")
-def delete_appointment(appointment_id: int):
+def delete_appointment(appointment_id: int, x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor()
@@ -434,7 +434,7 @@ def delete_appointment(appointment_id: int):
 
 # সকল মেডিকেল রেকর্ড পড়া
 @app.get("/api/medical-records")
-def get_medical_records():
+def get_medical_records(x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor(dictionary=True)
@@ -448,7 +448,7 @@ def get_medical_records():
 
 # নতুন মেডিকেল রেকর্ড যুক্ত করা
 @app.post("/api/medical-records")
-def add_medical_record(record: dict):
+def add_medical_record(record: dict, x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor()
@@ -466,7 +466,7 @@ def add_medical_record(record: dict):
 
 # মেডিকেল রেকর্ড ডাটা মুছে ফেলা
 @app.delete("/api/medical-records/{record_id}")
-def delete_medical_record(record_id: int):
+def delete_medical_record(record_id: int, x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor()
@@ -485,7 +485,7 @@ def delete_medical_record(record_id: int):
 
 # সকল ক্যাটাগরি পড়া
 @app.get("/api/categories")
-def get_categories():
+def get_categories(x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor(dictionary=True)
@@ -499,7 +499,7 @@ def get_categories():
 
 # নতুন ক্যাটাগরি যোগ করা
 @app.post("/api/categories")
-def add_category(category: dict):
+def add_category(category: dict, x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor()
@@ -514,7 +514,7 @@ def add_category(category: dict):
 
 # ক্যাটাগরি মুছে ফেলা
 @app.delete("/api/categories/{category_id}")
-def delete_category(category_id: int):
+def delete_category(category_id: int, x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor()
@@ -533,7 +533,7 @@ def delete_category(category_id: int):
 
 # সকল প্রোডাক্ট দেখতে পাওয়া
 @app.get("/api/products")
-def get_products():
+def get_products(x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor(dictionary=True)
@@ -547,7 +547,7 @@ def get_products():
 
 # নতুন প্রোডাক্ট যোগ করা
 @app.post("/api/products")
-def add_product(product: dict):
+def add_product(product: dict, x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor()
@@ -567,7 +567,7 @@ def add_product(product: dict):
 
 # প্রোডাক্টের দাম ও স্টক আপডেট করা
 @app.put("/api/products/{product_id}")
-def update_product(product_id: int, product: dict):
+def update_product(product_id: int, product: dict, x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor()
@@ -607,7 +607,7 @@ def update_product(product_id: int, product: dict):
 
 # প্রোডাক্ট ডিলিট করা
 @app.delete("/api/products/{product_id}")
-def delete_product(product_id: int):
+def delete_product(product_id: int, x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor()
@@ -626,7 +626,7 @@ def delete_product(product_id: int):
 
 # সকল অর্ডার পড়া
 @app.get("/api/orders")
-def get_orders():
+def get_orders(x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor(dictionary=True)
@@ -640,7 +640,7 @@ def get_orders():
 
 # নতুন অর্ডার এবং সাথে সাথে Order_Items সেভ ও স্টক কমানো
 @app.post("/api/orders")
-def add_order(order: dict):
+def add_order(order: dict, x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor(dictionary=True)
@@ -687,7 +687,7 @@ def add_order(order: dict):
 
 # অর্ডার ডাটা মুছে ফেলা
 @app.delete("/api/orders/{order_id}")
-def delete_order(order_id: int):
+def delete_order(order_id: int, x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor()
@@ -706,7 +706,7 @@ def delete_order(order_id: int):
 
 # সকল অর্ডার আইটেম পড়া
 @app.get("/api/order-items")
-def get_order_items():
+def get_order_items(x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor(dictionary=True)
@@ -721,7 +721,7 @@ def get_order_items():
 
 # অর্ডার আইটেম মুছে ফেলা
 @app.delete("/api/order-items/{order_item_id}")
-def delete_order_item(order_item_id: int):
+def delete_order_item(order_item_id: int, x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor()
@@ -740,7 +740,7 @@ def delete_order_item(order_item_id: int):
 
 # সকল ডোনেশন রেকর্ড পড়া
 @app.get("/api/donations")
-def get_donations():
+def get_donations(x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor(dictionary=True)
@@ -754,7 +754,7 @@ def get_donations():
 
 # নতুন অনুদান রেকর্ড সংরক্ষণ করা
 @app.post("/api/donations")
-def add_donation(donation: dict):
+def add_donation(donation: dict, x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor()
@@ -772,7 +772,7 @@ def add_donation(donation: dict):
 
 # ডোনেশন রেকর্ড মুছে ফেলা
 @app.delete("/api/donations/{donation_id}")
-def delete_donation(donation_id: int):
+def delete_donation(donation_id: int, x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor()
