@@ -156,8 +156,8 @@ def add_user(user: dict, x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor()
-        query = "INSERT INTO Users (name, email, phone, user_type, address) VALUES (%s, %s, %s, %s, %s)"
-        cursor.execute(query, (user.get("name"), user.get("email"), user.get("phone", ""), user.get("user_type", "General"), user.get("address", "")))
+        query = "INSERT INTO Users (name, email, phone, user_type, address, owner_username) VALUES (%s, %s, %s, %s, %s, %s)"
+        cursor.execute(query, (user.get("name"), user.get("email"), user.get("phone", ""), user.get("user_type", "General"), user.get("address", ""), x_owner_user))
         db.commit() # ডাটাবেজে পরিবর্তন সেভ করা
         cursor.close()
         db.close()
@@ -204,8 +204,8 @@ def add_breed(breed: dict, x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor()
-        query = "INSERT INTO Breeds (breed_name, species) VALUES (%s, %s)"
-        cursor.execute(query, (breed.get("breed_name"), breed.get("species")))
+        query = "INSERT INTO Breeds (breed_name, species, owner_username) VALUES (%s, %s, %s)"
+        cursor.execute(query, (breed.get("breed_name"), breed.get("species"), x_owner_user))
         db.commit()
         cursor.close()
         db.close()
@@ -252,8 +252,8 @@ def add_pet(pet: dict, x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor()
-        query = "INSERT INTO Pets (name, age, gender, status, breed_id) VALUES (%s, %s, %s, %s, %s)"
-        cursor.execute(query, (pet.get("name"), pet.get("age"), pet.get("gender"), pet.get("status", "Available"), pet.get("breed_id")))
+        query = "INSERT INTO Pets (name, age, gender, status, breed_id, owner_username) VALUES (%s, %s, %s, %s, %s, %s)"
+        cursor.execute(query, (pet.get("name"), pet.get("age"), pet.get("gender"), pet.get("status", "Available"), pet.get("breed_id"), x_owner_user))
         db.commit()
         cursor.close()
         db.close()
@@ -304,8 +304,8 @@ def add_adoption(adoption: dict, x_owner_user: str = Header(default="admin")):
         # ফ্রন্টএন্ড থেকে তারিখ না আসলে আজকের তারিখ স্বয়ংক্রিয়ভাবে বসানো
         adoption_date = adoption.get("adoption_date") or datetime.now().strftime('%Y-%m-%d')
         
-        query = "INSERT INTO Adoptions (user_id, pet_id, adoption_date, application_status) VALUES (%s, %s, %s, %s)"
-        cursor.execute(query, (adoption.get("user_id"), adoption.get("pet_id"), adoption_date, adoption.get("application_status", "Pending")))
+        query = "INSERT INTO Adoptions (user_id, pet_id, adoption_date, application_status, owner_username) VALUES (%s, %s, %s, %s, %s)"
+        cursor.execute(query, (adoption.get("user_id"), adoption.get("pet_id"), adoption_date, adoption.get("application_status", "Pending"), x_owner_user))
         db.commit()
         cursor.close()
         db.close()
@@ -352,8 +352,8 @@ def add_vet(vet: dict, x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor()
-        query = "INSERT INTO Vets_Doctors (doctor_name, specialization, phone, clinic_address) VALUES (%s, %s, %s, %s)"
-        cursor.execute(query, (vet.get("doctor_name"), vet.get("specialization", ""), vet.get("phone", ""), vet.get("clinic_address", "")))
+        query = "INSERT INTO Vets_Doctors (doctor_name, specialization, phone, clinic_address, owner_username) VALUES (%s, %s, %s, %s, %s)"
+        cursor.execute(query, (vet.get("doctor_name"), vet.get("specialization", ""), vet.get("phone", ""), vet.get("clinic_address", ""), x_owner_user))
         db.commit()
         cursor.close()
         db.close()
@@ -404,8 +404,8 @@ def add_appointment(appointment: dict, x_owner_user: str = Header(default="admin
         # তারিখ ফাঁকা থাকলে বর্তমান তারিখ ও সময় সেট হবে
         appointment_date = appointment.get("appointment_date") or datetime.now().strftime('%Y-%m-%d %H:%M:%S')
         
-        query = "INSERT INTO Appointments (pet_id, vet_id, appointment_date, reason) VALUES (%s, %s, %s, %s)"
-        cursor.execute(query, (appointment.get("pet_id"), appointment.get("vet_id"), appointment_date, appointment.get("reason", "")))
+        query = "INSERT INTO Appointments (pet_id, vet_id, appointment_date, reason, owner_username) VALUES (%s, %s, %s, %s, %s)"
+        cursor.execute(query, (appointment.get("pet_id"), appointment.get("vet_id"), appointment_date, appointment.get("reason", ""), x_owner_user))
         db.commit()
         cursor.close()
         db.close()
@@ -455,8 +455,8 @@ def add_medical_record(record: dict, x_owner_user: str = Header(default="admin")
         
         treatment_date = record.get("treatment_date") or datetime.now().strftime('%Y-%m-%d')
         
-        query = "INSERT INTO Medical_Records (pet_id, diagnosis, treatment_date, vaccine_given) VALUES (%s, %s, %s, %s)"
-        cursor.execute(query, (record.get("pet_id"), record.get("diagnosis", ""), treatment_date, record.get("vaccine_given", "")))
+        query = "INSERT INTO Medical_Records (pet_id, diagnosis, treatment_date, vaccine_given, owner_username) VALUES (%s, %s, %s, %s, %s)"
+        cursor.execute(query, (record.get("pet_id"), record.get("diagnosis", ""), treatment_date, record.get("vaccine_given", ""), x_owner_user))
         db.commit()
         cursor.close()
         db.close()
@@ -503,8 +503,8 @@ def add_category(category: dict, x_owner_user: str = Header(default="admin")):
     try:
         db = get_db_connection()
         cursor = db.cursor()
-        query = "INSERT INTO Product_Categories (category_name) VALUES (%s)"
-        cursor.execute(query, (category.get("category_name"),))
+        query = "INSERT INTO Product_Categories (category_name, owner_username) VALUES (%s, %s)"
+        cursor.execute(query, (category.get("category_name"), x_owner_user))
         db.commit()
         cursor.close()
         db.close()
@@ -556,8 +556,8 @@ def add_product(product: dict, x_owner_user: str = Header(default="admin")):
         product_name = product.get("product_name") or product.get("name")
         stock_quantity = product.get("stock_quantity") if product.get("stock_quantity") is not None else product.get("stock", 0)
         
-        query = "INSERT INTO Pet_Products (product_name, price, stock_quantity, category_id) VALUES (%s, %s, %s, %s)"
-        cursor.execute(query, (product_name, product.get("price"), stock_quantity, product.get("category_id")))
+        query = "INSERT INTO Pet_Products (product_name, price, stock_quantity, category_id, owner_username) VALUES (%s, %s, %s, %s, %s)"
+        cursor.execute(query, (product_name, product.get("price"), stock_quantity, product.get("category_id"), x_owner_user))
         db.commit()
         cursor.close()
         db.close()
@@ -664,8 +664,8 @@ def add_order(order: dict, x_owner_user: str = Header(default="admin")):
                 db.close()
                 return {"success": False, "error": f"Insufficient stock! Available: {prod['stock_quantity']}"}
 
-        query = "INSERT INTO Orders (user_id, order_date, total_amount) VALUES (%s, %s, %s)"
-        cursor.execute(query, (order.get("user_id"), order_date, order.get("total_amount")))
+        query = "INSERT INTO Orders (user_id, order_date, total_amount, owner_username) VALUES (%s, %s, %s, %s)"
+        cursor.execute(query, (order.get("user_id"), order_date, order.get("total_amount"), x_owner_user))
         order_id = cursor.lastrowid
 
         if product_id is not None:
@@ -758,8 +758,8 @@ def add_donation(donation: dict, x_owner_user: str = Header(default="admin")):
         
         donation_date = donation.get("donation_date") or datetime.now().strftime('%Y-%m-%d')
         
-        query = "INSERT INTO Donations (user_id, amount, donation_date, payment_method) VALUES (%s, %s, %s, %s)"
-        cursor.execute(query, (donation.get("user_id"), donation.get("amount"), donation_date, donation.get("payment_method", "bKash")))
+        query = "INSERT INTO Donations (user_id, amount, donation_date, payment_method, owner_username) VALUES (%s, %s, %s, %s, %s)"
+        cursor.execute(query, (donation.get("user_id"), donation.get("amount"), donation_date, donation.get("payment_method", "bKash"), x_owner_user))
         db.commit()
         cursor.close()
         db.close()
