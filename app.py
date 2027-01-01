@@ -108,7 +108,7 @@ def login_page():
     _, col_dm = st.columns([8, 1])
     with col_dm:
         dm = st.session_state["dark_mode"]
-        if st.button("", icon=":material/light_mode:" if dm else ":material/dark_mode:", key="dm_btn_login"):
+        if st.button("Dark Mode", icon=":material/light_mode:" if dm else ":material/dark_mode:", key="dm_btn_login"):
             st.session_state["dark_mode"] = not dm
             st.rerun()
     if not st.session_state["dark_mode"]:
@@ -121,6 +121,13 @@ def login_page():
             }
             .stApp h1, .stApp h2, .stApp h3, .stApp p, .stApp label, .stApp span {
                 color: #111827 !important;
+            }
+            input, textarea,
+            [data-baseweb="input"], [data-baseweb="input"] > div, [data-baseweb="input"] input,
+            [data-baseweb="base-input"] {
+                background-color: #f9fafb !important;
+                color: #111827 !important;
+                -webkit-text-fill-color: #111827 !important;
             }
             .st-key-dm_btn_login button {
                 background-color: #ffffff !important;
@@ -376,7 +383,7 @@ def main_dashboard():
     if "dark_mode" not in st.session_state:
         st.session_state["dark_mode"] = True
     dm = st.session_state["dark_mode"]
-    if st.sidebar.button("", icon=":material/light_mode:" if dm else ":material/dark_mode:", key="dm_btn_sidebar"):
+    if st.sidebar.button("Dark Mode", icon=":material/light_mode:" if dm else ":material/dark_mode:", key="dm_btn_sidebar"):
         st.session_state["dark_mode"] = not dm
         st.rerun()
     if not st.session_state["dark_mode"]:
