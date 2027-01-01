@@ -581,6 +581,8 @@ def main_dashboard():
                             f"{API_BASE_URL}/api/products/{existing_prod['product_id']}",
                             json={"price": price, "stock_quantity": stock_qty},
                         ).json()
+                        if not res.get("success"):
+                            res = requests.post(f"{API_BASE_URL}/api/products", json=payload).json()
                     else:
                         res = requests.post(f"{API_BASE_URL}/api/products", json=payload).json()
                     if res.get("success"):
