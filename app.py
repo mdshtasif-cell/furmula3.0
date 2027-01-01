@@ -1,5 +1,5 @@
 import os
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 import streamlit as st
 import requests
 from dotenv import load_dotenv
@@ -571,7 +571,7 @@ def main_dashboard():
                 total_amount = st.number_input("Total Amount (BDT)", min_value=0.0, value=float(auto_total), step=10.0)
             
             if st.button("Create Order", type="primary"):
-                order_dt = f"{order_date} {datetime.now().strftime('%H:%M:%S')}"
+                order_dt = f"{order_date} {datetime.now(timezone(timedelta(hours=6))).strftime('%H:%M:%S')}"
                 payload = {
                     "user_id": user_id, 
                     "total_amount": total_amount, 
