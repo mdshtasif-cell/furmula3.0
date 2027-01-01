@@ -132,8 +132,6 @@ def login_page():
             [data-baseweb="input"] button, [data-baseweb="input"] button svg {
                 color: #ffffff !important;
                 fill: #ffffff !important;
-                background-color: #1f2937 !important;
-                border-radius: 6px !important;
             }
             .st-key-dm_btn_login button {
                 background-color: #ffffff !important;
@@ -465,18 +463,13 @@ def main_dashboard():
                 color: #111827 !important;
                 -webkit-text-fill-color: #111827 !important;
             }
-            [data-testid="stDateInput"] > div, [data-testid="stDateInput"] input,
-            [data-testid="stDateInput"] * {
-                background-color: #1f2937 !important;
+            [data-testid="stDateInput"] input {
                 color: #ffffff !important;
                 -webkit-text-fill-color: #ffffff !important;
-                fill: #ffffff !important;
             }
             [data-baseweb="input"] button, [data-baseweb="input"] button svg {
                 color: #ffffff !important;
                 fill: #ffffff !important;
-                background-color: #1f2937 !important;
-                border-radius: 6px !important;
             }
             .st-key-dm_btn_dash button {
                 background-color: #ffffff !important;
