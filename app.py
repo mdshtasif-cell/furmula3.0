@@ -445,6 +445,9 @@ def main_dashboard():
             [data-testid="stSidebar"] p, [data-testid="stSidebar"] label, [data-testid="stSidebar"] span {
                 color: #111827 !important;
             }
+            [data-testid="stDataFrame"] {
+                filter: invert(0.88) hue-rotate(180deg);
+            }
             [data-testid="stAlert"], [data-testid="stAlert"] > div {
                 background-color: #f3f4f6 !important;
                 color: #111827 !important;
