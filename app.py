@@ -104,7 +104,7 @@ if "current_user" not in st.session_state:
 def login_page():
     # টাইটেল এবং সাবটাইটেল ডিজাইন
     st.markdown("<br><br>", unsafe_allow_html=True)
-    st.markdown("<h1 style='text-align: center;'>🐾 FurMula3 Management Portal</h1>", unsafe_allow_html=True)
+    st.markdown("<h1 style='text-align: center;'>FurMula3 Management Portal</h1>", unsafe_allow_html=True)
     st.markdown("<p style='text-align: center; color: gray;'>প্যানেলে প্রবেশ করতে আপনার অ্যাডমিন ক্রেডেনশিয়াল ব্যবহার করুন</p>", unsafe_allow_html=True)
     st.markdown("<br>", unsafe_allow_html=True)
     
@@ -112,19 +112,19 @@ def login_page():
     col1, col2, col3 = st.columns([1, 2, 1])
     with col2:
         if "auth_mode" not in st.session_state:
-            st.session_state["auth_mode"] = "🔐 Login"
+            st.session_state["auth_mode"] = "Login"
 
         auth_mode = st.radio(
             "অপশন সিলেক্ট করুন",
-            ["🔐 Login", "📝 Register"],
+            ["Login", "Register"],
             horizontal=True,
             key="auth_mode",
             label_visibility="collapsed"
         )
         
-        if auth_mode == "🔐 Login":
+        if auth_mode == "Login":
             with st.form("login_form"):
-                st.subheader("🔐 Login")
+                st.subheader("Login")
                 username = st.text_input("Username", placeholder="Enter username")
                 password = st.text_input("Password", type="password", placeholder="Enter password")
                 
@@ -143,7 +143,7 @@ def login_page():
 
         else:
             with st.form("register_form"):
-                st.subheader("📝 Register New Account")
+                st.subheader(":material/person_add: Register New Account")
                 reg_username = st.text_input("Username *", placeholder="নতুন ইউজারনেম দিন")
                 reg_password = st.text_input("Password *", type="password", placeholder="পাসওয়ার্ড দিন")
                 reg_confirm = st.text_input("Confirm Password *", type="password", placeholder="পুনরায় পাসওয়ার্ড দিন")
@@ -160,7 +160,7 @@ def login_page():
                         st.warning("এই ইউজারনেমটি ইতিমধ্যেই আছে! অন্য একটি ইউজারনেম দিন অথবা লগইন করুন।")
                     else:
                         st.session_state["registered_accounts"][u] = reg_password
-                        st.session_state["auth_mode"] = "🔐 Login"
+                        st.session_state["auth_mode"] = "Login"
                         st.rerun()
 
 
@@ -197,7 +197,7 @@ def main_dashboard():
                     matches = [r for r in rows if any(q in str(v).lower() for v in r.values() if v is not None)]
                     if matches:
                         total_matches += len(matches)
-                        st.markdown(f"**📁 {t_name}** ({len(matches)})")
+                        st.markdown(f":material/folder: **{t_name}** ({len(matches)})")
                         st.dataframe(matches, use_container_width=True)
             except Exception:
                 pass
@@ -206,7 +206,7 @@ def main_dashboard():
         st.stop()
 
     # ড্যাশবোর্ড হেডার ও মডার্ন মেট্রিক কার্ড
-    st.title("🐾 FurMula3 Management Dashboard")
+    st.title(":material/pets: FurMula3 Management Dashboard")
 
     m1, m2, m3, m4 = st.columns(4)
     try:
@@ -214,10 +214,10 @@ def main_dashboard():
         users_count = len(fetch_api_data("users").get("data", []))
         prod_count = len(fetch_api_data("products").get("data", []))
         adopt_count = len(fetch_api_data("adoptions").get("data", []))
-        m1.metric("🐾 Total Pets", pets_count)
-        m2.metric("👥 Total Users", users_count)
-        m3.metric("🛍️ Products", prod_count)
-        m4.metric("🏡 Adoptions", adopt_count)
+        m1.metric("Total Pets", pets_count)
+        m2.metric("Total Users", users_count)
+        m3.metric("Products", prod_count)
+        m4.metric("Adoptions", adopt_count)
     except Exception:
         pass
     st.markdown("<br>", unsafe_allow_html=True)
@@ -235,7 +235,7 @@ def main_dashboard():
             
             # কম স্টক থাকা প্রোডাক্ট মিললে স্ক্রিনে লাল নোটিফিকেশন বক্স দেখানো
             if low_stock_items:
-                alert_text = "⚠️ **LOW STOCK ALERT!** নিচের পণ্যগুলোর স্টক শেষের পথে:\n"
+                alert_text = ":material/warning: **LOW STOCK ALERT!** নিচের পণ্যগুলোর স্টক শেষের পথে:\n"
                 for item in low_stock_items:
                     alert_text += f"- **{item.get('product_name')}** (ID: {item.get('product_id')}): মাত্র **{item.get('stock_quantity')}** টি বাকি আছে!\n"
                 st.error(alert_text)
@@ -248,7 +248,7 @@ def main_dashboard():
     st.sidebar.markdown(f"### User: `{st.session_state['admin_username']}`")
     
     # সাইডবারে লগআউট বাটন
-    if st.sidebar.button("Logout", use_container_width=True):
+    if st.sidebar.button("Logout", use_container_width=True, icon=":material/logout:"):
         st.session_state["logged_in"] = False
         st.rerun()  # লগইন পেজে ফিরিয়ে দেবে
 
@@ -285,7 +285,7 @@ def main_dashboard():
             table_name = st.selectbox("কোন টেবিলটি দেখতে চান?", list(TABLES.keys()))
         with col_right:
             st.markdown("<div style='margin-top: 28px;'></div>", unsafe_allow_html=True)
-            if st.button("Refresh"):
+            if st.button("Refresh", icon=":material/refresh:"):
                 st.cache_data.clear()
                 st.rerun()
         endpoint = TABLES[table_name]["endpoint"]
@@ -320,7 +320,7 @@ def main_dashboard():
 
         # ১. ইউজার যোগ করার ফর্ম
         if add_type == "Users":
-            st.subheader("➕ Add New User")
+            st.subheader(":material/add_circle: Add New User")
             with st.form("add_user_form"):
                 name = st.text_input("Full Name")
                 email = st.text_input("Email Address")
@@ -342,7 +342,7 @@ def main_dashboard():
 
         # ২. ব্রিড যোগ করার ফর্ম
         elif add_type == "Breeds":
-            st.subheader("➕ Add New Breed")
+            st.subheader(":material/add_circle: Add New Breed")
             with st.form("add_breed_form"):
                 breed_name = st.text_input("Breed Name (e.g. Persian Cat, German Shepherd)")
                 species = st.selectbox("Species", ["Cat", "Dog", "Bird", "Rabbit", "Other"])
@@ -361,7 +361,7 @@ def main_dashboard():
 
         # ৩. পেট (পোষা প্রাণী) যোগ করার ফর্ম
         elif add_type == "Pets":
-            st.subheader("➕ Add New Pet")
+            st.subheader(":material/add_circle: Add New Pet")
             with st.form("add_pet_form"):
                 col_a, col_b = st.columns(2)
                 with col_a:
@@ -386,7 +386,7 @@ def main_dashboard():
 
         # ৪. অ্যাডাপশন রেকর্ড করার ফর্ম
         elif add_type == "Adoptions":
-            st.subheader("➕ Record New Adoption")
+            st.subheader(":material/add_circle: Record New Adoption")
             with st.form("add_adoption_form"):
                 col_a, col_b = st.columns(2)
                 with col_a:
@@ -410,7 +410,7 @@ def main_dashboard():
 
         # ৫. ভেট/ডাক্তার যোগ করার ফর্ম
         elif add_type == "Vets & Doctors":
-            st.subheader("➕ Add New Vet/Doctor")
+            st.subheader(":material/add_circle: Add New Vet/Doctor")
             with st.form("add_vet_form"):
                 doctor_name = st.text_input("Doctor Name")
                 specialization = st.text_input("Specialization (e.g., Surgery, General Health)")
@@ -431,7 +431,7 @@ def main_dashboard():
 
         # ৬. অ্যাপয়েন্টমেন্ট বুকিং ফর্ম
         elif add_type == "Appointments":
-            st.subheader("➕ Create Vet Appointment")
+            st.subheader(":material/add_circle: Create Vet Appointment")
             with st.form("add_appointment_form"):
                 col_a, col_b = st.columns(2)
                 with col_a:
@@ -455,7 +455,7 @@ def main_dashboard():
 
         # ৭. মেডিকেল রেকর্ড যোগ করার ফর্ম
         elif add_type == "Medical Records":
-            st.subheader("➕ Add Medical Record")
+            st.subheader(":material/add_circle: Add Medical Record")
             with st.form("add_medical_record_form"):
                 col_a, col_b = st.columns(2)
                 with col_a:
@@ -480,7 +480,7 @@ def main_dashboard():
 
         # ৮. প্রোডাক্ট ক্যাটাগরি ফর্ম
         elif add_type == "Product Categories":
-            st.subheader("➕ Add Product Category")
+            st.subheader(":material/add_circle: Add Product Category")
             with st.form("add_category_form"):
                 category_name = st.text_input("Category Name (e.g. Food, Toys, Accessories)")
                 
@@ -498,7 +498,7 @@ def main_dashboard():
 
         # ৯. পেট প্রোডাক্টস (পণ্য) ফর্ম
         elif add_type == "Pet Products":
-            st.subheader("➕ Add Pet Product")
+            st.subheader(":material/add_circle: Add Pet Product")
             with st.form("add_product_form"):
                 col_a, col_b = st.columns(2)
                 with col_a:
@@ -522,7 +522,7 @@ def main_dashboard():
 
         # ১০. অর্ডার ও অর্ডার আইটেম যুক্ত করার কম্বাইন্ড ফর্ম
         elif add_type == "Orders":
-            st.subheader("➕ Add Product Order")
+            st.subheader(":material/add_circle: Add Product Order")
             with st.form("add_order_form"):
                 col_a, col_b = st.columns(2)
                 with col_a:
@@ -559,7 +559,7 @@ def main_dashboard():
 
         # ১১. ডোনেশন যোগ করার ফর্ম
         elif add_type == "Donations":
-            st.subheader("➕ Record Donation")
+            st.subheader(":material/add_circle: Record Donation")
             with st.form("add_donation_form"):
                 col_a, col_b = st.columns(2)
                 with col_a:
@@ -585,7 +585,7 @@ def main_dashboard():
     # অপশন ২ক: প্রোডাক্টের স্টক ও দাম আপডেট (Update Stock & Price)
     # ==========================================
     elif selected_option == "Update Stock & Price":
-        st.header("✏️ Update Product Stock & Price")
+        st.header(":material/edit: Update Product Stock & Price")
         try:
             prod_res = requests.get(f"{API_BASE_URL}/api/products").json()
             products = prod_res.get("data", []) if prod_res.get("success") else []
@@ -610,7 +610,7 @@ def main_dashboard():
                 with col_b:
                     new_stock = st.number_input("New Stock Quantity", min_value=0, value=int(selected_prod.get("stock_quantity", 0)), step=1)
 
-                btn_update_prod = st.form_submit_button("💾 Update Product")
+                btn_update_prod = st.form_submit_button("Update Product", icon=":material/save:")
                 if btn_update_prod:
                     payload = {"price": new_price, "stock_quantity": new_stock}
                     try:
@@ -638,7 +638,7 @@ def main_dashboard():
         # যে রেকর্ডটি ডিলিট করতে হবে তার প্রাইমারি কি (ID)
         del_id = st.number_input("রেকর্ড ID বা Primary Key দিন:", min_value=1, value=1, step=1)
         
-        if st.button("❌ Delete Record", type="primary"):
+        if st.button("Delete Record", type="primary", icon=":material/delete:"):
             try:
                 # DELETE API কল করা
                 res = requests.delete(f"{API_BASE_URL}/api/{endpoint}/{del_id}").json()
@@ -653,7 +653,7 @@ def main_dashboard():
     # অপশন ৪: পাসওয়ার্ড পরিবর্তন (Change Password)
     # ==========================================
     elif selected_option == "Change Password":
-        st.header("🔐 Change Admin Credentials")
+        st.header(":material/lock_reset: Change Admin Credentials")
         with st.form("change_credentials_form"):
             current_pass = st.text_input("Current Password", type="password")
             new_username = st.text_input("New Username", value=st.session_state["admin_username"])
