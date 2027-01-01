@@ -536,15 +536,19 @@ def main_dashboard():
         elif add_type == "Pet Products":
             st.subheader(":material/add_circle: Add Pet Product")
             cat_map = get_lookup("categories", "category_id", "category_name")
+            products_list = fetch_api_data("products").get("data", [])
             col_a, col_b = st.columns(2)
-            with col_a:
-                product_name = st.text_input("Product Name")
-                price = st.number_input("Price (BDT)", min_value=0.0, value=500.0)
             with col_b:
                 category_id = st.number_input("Category ID", min_value=1, value=1)
                 if category_id in cat_map:
                     st.caption(f"Category: {cat_map[category_id]}")
                 stock_qty = st.number_input("Stock Quantity", min_value=0, value=10)
+            matched_prod = next((p for p in products_list if p.get("category_id") == category_id), None)
+            default_name = matched_prod.get("product_name", "") if matched_prod else ""
+            default_price = float(matched_prod.get("price", 500.0)) if matched_prod else 500.0
+            with col_a:
+                product_name = st.text_input("Product Name", value=default_name)
+                price = st.number_input("Price (BDT)", min_value=0.0, value=default_price)
             
             if st.button("Save Product", type="primary"):
                 payload = {"product_name": product_name, "price": price, "category_id": category_id, "stock_quantity": stock_qty}
