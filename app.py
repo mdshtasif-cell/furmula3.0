@@ -540,6 +540,10 @@ def main_dashboard():
                 color: #fafafa !important;
                 -webkit-text-fill-color: #fafafa !important;
             }
+            [data-testid="stDateInput"] input {
+                color: #111827 !important;
+                -webkit-text-fill-color: #111827 !important;
+            }
             .st-key-dm_btn_dash button {
                 background-color: #1e293b !important;
                 border: 2px solid #0e7490 !important;
