@@ -698,11 +698,20 @@ def main_dashboard():
             st.error(f"ব্যাকএন্ড থেকে প্রোডাক্ট লোড করা যাচ্ছে না: {e}")
 
         if products:
+            cat_map = get_lookup("categories", "category_id", "category_name")
+            col_cat, col_upd, _ = st.columns([1.5, 3, 3.5])
+            with col_cat:
+                upd_cat_id = st.number_input("Category ID", min_value=1, value=1, step=1, key="upd_cat_id")
+                if upd_cat_id in cat_map:
+                    st.caption(f"Category: {cat_map[upd_cat_id]}")
+            filtered_products = [p for p in products if p.get("category_id") == upd_cat_id]
+            if not filtered_products:
+                st.info(f"Category ID {upd_cat_id} এ কোনো প্রোডাক্ট পাওয়া যায়নি।")
+                st.stop()
             product_options = {
                 f"{p['product_id']} - {p['product_name']} (Price: {p['price']}, Stock: {p['stock_quantity']})": p
-                for p in products
+                for p in filtered_products
             }
-            col_upd, _ = st.columns([3, 5])
             with col_upd:
                 selected_label = st.selectbox("আপডেট করার জন্য প্রোডাক্ট সিলেক্ট করুন", list(product_options.keys()))
             selected_prod = product_options[selected_label]
