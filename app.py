@@ -729,7 +729,7 @@ def main_dashboard():
     elif selected_option == "Update Stock & Price":
         st.header(":material/edit: Restock Product")
         try:
-            prod_res = requests.get(f"{API_BASE_URL}/api/products").json()
+            prod_res = fetch_api_data("products")
             products = prod_res.get("data", []) if prod_res.get("success") else []
         except Exception as e:
             products = []
