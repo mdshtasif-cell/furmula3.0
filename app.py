@@ -377,6 +377,10 @@ def main_dashboard():
                 color: #111827 !important;
                 -webkit-text-fill-color: #111827 !important;
             }
+            [data-testid="stToggle"] [role="checkbox"] {
+                background-color: #9ca3af !important;
+                border: 1px solid #4b5563 !important;
+            }
             </style>
             """,
             unsafe_allow_html=True,
