@@ -409,6 +409,9 @@ def main_dashboard():
                 
                 submitted = st.form_submit_button("Save User")
                 if submitted:
+                    if record_exists("users", "email", email):
+                        st.warning("এই Email দিয়ে ইতিমধ্যেই একটি User আছে! (Already exists)")
+                        st.stop()
                     payload = {"name": name, "email": email, "phone": phone, "user_type": user_type, "address": address}
                     try:
                         res = requests.post(f"{API_BASE_URL}/api/users", json=payload, headers={"X-Owner-User": st.session_state.get("current_user", "admin")}).json()
