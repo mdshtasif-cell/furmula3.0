@@ -132,10 +132,11 @@ def login_page():
                 
                 # লগইন সাবমিট বাটন প্রেস করা হলে
                 if submit:
+                    u = username.strip()
                     accounts = st.session_state["registered_accounts"]
-                    if username in accounts and accounts[username] == password:
+                    if u in accounts and accounts[u] == password:
                         st.session_state["logged_in"] = True
-                        st.session_state["current_user"] = username
+                        st.session_state["current_user"] = u
                         st.success("লগইন সফল হয়েছে!")
                         st.rerun()  # মূল ড্যাশবোর্ডে রিডাইরেক্ট করা
                     else:
