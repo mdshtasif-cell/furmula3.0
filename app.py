@@ -280,6 +280,14 @@ def record_exists(endpoint: str, field: str, value: str) -> bool:
 # ৪. মূল অ্যাডমিন ড্যাশবোর্ড ফাংশন
 # ==========================================
 def main_dashboard():
+    if "dark_mode" not in st.session_state:
+        st.session_state["dark_mode"] = True
+    _, col_dm = st.columns([8, 1])
+    with col_dm:
+        dm = st.session_state["dark_mode"]
+        if st.button("Dark Mode", icon=":material/light_mode:" if dm else ":material/dark_mode:", key="dm_btn_dash"):
+            st.session_state["dark_mode"] = not dm
+            st.rerun()
     # ------------------------------------------
     # 🔍 টপ সার্চ বার (ড্যাশবোর্ডের উপরে)
     # ------------------------------------------
@@ -380,14 +388,6 @@ def main_dashboard():
         st.session_state["logged_in"] = False
         st.rerun()  # লগইন পেজে ফিরিয়ে দেবে
 
-    if "dark_mode" not in st.session_state:
-        st.session_state["dark_mode"] = True
-    _, col_dm = st.columns([8, 1])
-    with col_dm:
-        dm = st.session_state["dark_mode"]
-        if st.button("Dark Mode", icon=":material/light_mode:" if dm else ":material/dark_mode:", key="dm_btn_dash"):
-            st.session_state["dark_mode"] = not dm
-            st.rerun()
     if not st.session_state["dark_mode"]:
         st.markdown(
             """
