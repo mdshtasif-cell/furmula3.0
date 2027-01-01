@@ -108,7 +108,7 @@ def login_page():
     _, col_dm = st.columns([8, 1])
     with col_dm:
         dm = st.session_state["dark_mode"]
-        if st.button("Dark Mode", icon=":material/light_mode:" if dm else ":material/dark_mode:", key="dm_btn_login"):
+        if st.button("Mood", icon=":material/light_mode:" if dm else ":material/dark_mode:", key="dm_btn_login"):
             st.session_state["dark_mode"] = not dm
             st.rerun()
     if not st.session_state["dark_mode"]:
@@ -285,7 +285,7 @@ def main_dashboard():
     _, col_dm = st.columns([8, 1])
     with col_dm:
         dm = st.session_state["dark_mode"]
-        if st.button("Dark Mode", icon=":material/light_mode:" if dm else ":material/dark_mode:", key="dm_btn_dash"):
+        if st.button("Mood", icon=":material/light_mode:" if dm else ":material/dark_mode:", key="dm_btn_dash"):
             st.session_state["dark_mode"] = not dm
             st.rerun()
     # ------------------------------------------
