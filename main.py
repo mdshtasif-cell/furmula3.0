@@ -30,9 +30,9 @@ app.add_middleware(
 _schema_initialized = False
 
 TENANT_TABLES = [
-    "users", "breeds", "pets", "adoptions", "vets", "appointments",
-    "medical_records", "product_categories", "pet_products", "orders",
-    "order_items", "donations"
+    "Users", "Breeds", "Pets", "Adoptions", "Vets", "Appointments",
+    "Medical_Records", "Product_Categories", "Pet_Products", "Orders",
+    "Order_Items", "Donations"
 ]
 
 
