@@ -520,6 +520,16 @@ def main_dashboard():
                 background-color: #1f2937 !important;
                 color: #fafafa !important;
             }
+            .stButton > button, [data-testid="stFormSubmitButton"] > button,
+            [data-testid="stDownloadButton"] > button {
+                background-color: #1f2937 !important;
+                color: #fafafa !important;
+                border: 1px solid #4b5563 !important;
+            }
+            [data-baseweb="popover"], [data-baseweb="menu"], [role="listbox"], [role="option"] {
+                background-color: #262730 !important;
+                color: #fafafa !important;
+            }
             input, textarea,
             [data-baseweb="input"], [data-baseweb="input"] > div, [data-baseweb="input"] input,
             [data-baseweb="textarea"], [data-baseweb="textarea"] > div, [data-baseweb="textarea"] textarea,
