@@ -549,39 +549,44 @@ def main_dashboard():
         # ১০. অর্ডার ও অর্ডার আইটেম যুক্ত করার কম্বাইন্ড ফর্ম
         elif add_type == "Orders":
             st.subheader(":material/add_circle: Add Product Order")
-            with st.form("add_order_form"):
-                col_a, col_b = st.columns(2)
-                with col_a:
-                    user_id = st.number_input("User ID", min_value=1, value=1, step=1)
-                    total_amount = st.number_input("Total Amount (BDT)", min_value=0.0, value=1000.0, step=10.0)
-                with col_b:
-                    order_date = st.date_input("Order Date")
-                    
-                    # প্রোডাক্ট আইডি এবং কোয়ান্টিটি ইনপুট ফিল্ড
-                    col_b1, col_b2 = st.columns(2)
-                    with col_b1:
-                        product_id = st.number_input("Product ID", min_value=1, value=1, step=1)
-                    with col_b2:
-                        quantity = st.number_input("Quantity", min_value=1, value=1, step=1)
-                
-                submitted = st.form_submit_button("Create Order")
-                if submitted:
-                    # অর্ডার এবং অর্ডার আইটেম এর ডাটা এক সাথে পাঠানো হচ্ছে
-                    payload = {
-                        "user_id": user_id, 
-                        "total_amount": total_amount, 
-                        "order_date": str(order_date),
-                        "product_id": product_id,
-                        "quantity": quantity
-                    }
-                    try:
-                        res = requests.post(f"{API_BASE_URL}/api/orders", json=payload).json()
-                        if res.get("success"):
-                            st.success("Order এবং Product Details সফলভাবে সেভ হয়েছে!")
-                        else:
-                            st.error(f"এরর: {res.get('error')}")
-                    except Exception as e:
-                        st.error(f"Error: {e}")
+            products_data = fetch_api_data("products").get("data", [])
+            product_prices = {p["product_id"]: float(p.get("price", 0.0)) for p in products_data}
+            product_names = {p["product_id"]: p.get("product_name", "") for p in products_data}
+
+            col_a, col_b = st.columns(2)
+            with col_a:
+                user_id = st.number_input("User ID", min_value=1, value=1, step=1)
+                col_b1, col_b2 = st.columns(2)
+                with col_b1:
+                    product_id = st.number_input("Product ID", min_value=1, value=1, step=1)
+                with col_b2:
+                    quantity = st.number_input("Quantity", min_value=1, value=1, step=1)
+            with col_b:
+                order_date = st.date_input("Order Date")
+                unit_price = product_prices.get(product_id, 0.0)
+                auto_total = unit_price * quantity
+                if product_id in product_names:
+                    st.caption(f"Item: {product_names[product_id]} | Unit Price: {unit_price:.2f} BDT")
+                total_amount = st.number_input("Total Amount (BDT)", min_value=0.0, value=float(auto_total), step=10.0)
+            
+            if st.button("Create Order", type="primary"):
+                order_dt = f"{order_date} {datetime.now().strftime('%H:%M:%S')}"
+                payload = {
+                    "user_id": user_id, 
+                    "total_amount": total_amount, 
+                    "order_date": order_dt,
+                    "product_id": product_id,
+                    "quantity": quantity
+                }
+                try:
+                    res = requests.post(f"{API_BASE_URL}/api/orders", json=payload).json()
+                    if res.get("success"):
+                        st.cache_data.clear()
+                        st.success("Order এবং Product Details সফলভাবে সেভ হয়েছে!")
+                    else:
+                        st.error(f"এরর: {res.get('error')}")
+                except Exception as e:
+                    st.error(f"Error: {e}")
 
         # ১১. ডোনেশন যোগ করার ফর্ম
         elif add_type == "Donations":
