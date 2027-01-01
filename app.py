@@ -454,11 +454,15 @@ def main_dashboard():
             [data-baseweb="input"], [data-baseweb="input"] > div, [data-baseweb="input"] input,
             [data-baseweb="textarea"], [data-baseweb="textarea"] > div, [data-baseweb="textarea"] textarea,
             [data-baseweb="base-input"], [data-baseweb="select"] > div,
-            [data-testid="stDateInput"] > div, [data-testid="stDateInput"] input,
             [data-testid="stTextArea"] textarea {
                 background-color: #f9fafb !important;
                 color: #111827 !important;
                 -webkit-text-fill-color: #111827 !important;
+            }
+            [data-testid="stDateInput"] > div, [data-testid="stDateInput"] input {
+                background-color: #e2e8f0 !important;
+                color: #0f172a !important;
+                -webkit-text-fill-color: #0f172a !important;
             }
             .st-key-dm_btn_dash button {
                 background-color: #ffffff !important;
@@ -889,6 +893,8 @@ def main_dashboard():
     # ==========================================
     # অপশন ২ক: প্রোডাক্টের স্টক ও দাম আপডেট (Update Stock & Price)
     # ==========================================
+        render_pending_receipt()
+
     elif selected_option == "Restock Product":
         st.header(":material/edit: Restock Product")
         try:
