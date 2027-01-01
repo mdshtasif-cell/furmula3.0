@@ -118,10 +118,9 @@ def login_page():
             .stApp h1, .stApp h2, .stApp h3, .stApp p, .stApp label, .stApp span {
                 color: #111827 !important;
             }
-            [data-testid="stToggle"] label > div:first-child,
-            [data-testid="stCheckbox"] label > div:first-child {
+            label[data-baseweb="checkbox"] > input + div {
                 background-color: #111827 !important;
-                border: 1px solid #111827 !important;
+                border-color: #111827 !important;
             }
             </style>
             """,
@@ -131,10 +130,9 @@ def login_page():
         st.markdown(
             """
             <style>
-            [data-testid="stToggle"] label > div:first-child,
-            [data-testid="stCheckbox"] label > div:first-child {
+            label[data-baseweb="checkbox"] > input + div {
                 background-color: #ffffff !important;
-                border: 1px solid #ffffff !important;
+                border-color: #ffffff !important;
             }
             </style>
             """,
@@ -395,10 +393,9 @@ def main_dashboard():
                 color: #111827 !important;
                 -webkit-text-fill-color: #111827 !important;
             }
-            [data-testid="stToggle"] label > div:first-child,
-            [data-testid="stCheckbox"] label > div:first-child {
+            label[data-baseweb="checkbox"] > input + div {
                 background-color: #111827 !important;
-                border: 1px solid #111827 !important;
+                border-color: #111827 !important;
             }
             </style>
             """,
@@ -408,10 +405,9 @@ def main_dashboard():
         st.markdown(
             """
             <style>
-            [data-testid="stToggle"] label > div:first-child,
-            [data-testid="stCheckbox"] label > div:first-child {
+            label[data-baseweb="checkbox"] > input + div {
                 background-color: #ffffff !important;
-                border: 1px solid #ffffff !important;
+                border-color: #ffffff !important;
             }
             </style>
             """,
