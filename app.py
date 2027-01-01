@@ -263,7 +263,7 @@ def queue_receipt(title: str, details: dict, filename: str):
 def render_pending_receipt():
     """Render queued receipt outside st.form if present."""
     if "pending_receipt" in st.session_state:
-        title, details, filename = st.session_state.pop("pending_receipt")
+        title, details, filename = st.session_state["pending_receipt"]
         render_receipt(title, details, filename)
 
 
