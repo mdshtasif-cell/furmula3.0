@@ -669,10 +669,7 @@ def add_order(order: dict, x_owner_user: str = Header(default="admin")):
         order_id = cursor.lastrowid
 
         if product_id is not None:
-            cursor.execute(
-                "INSERT INTO Order_Items (order_id, product_id, quantity) VALUES (%s, %s, %s)",
-                (order_id, product_id, quantity)
-            )
+            cursor.execute("INSERT INTO Order_Items (order_id, product_id, quantity, owner_username) VALUES (%s, %s, %s, %s)", (order_id, product_id, quantity, x_owner_user))
             cursor.execute(
                 "UPDATE Pet_Products SET stock_quantity = stock_quantity - %s WHERE product_id = %s",
                 (quantity, product_id)
