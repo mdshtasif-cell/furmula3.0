@@ -445,7 +445,7 @@ def main_dashboard():
             [data-testid="stDataFrame"] {
                 filter: invert(0.93) hue-rotate(180deg);
             }
-            [data-testid="stAlert"] {
+            [data-testid="stAlert"], [data-testid="stAlert"] > div {
                 background-color: #f3f4f6 !important;
                 color: #111827 !important;
                 border: 1px solid #d1d5db !important;
