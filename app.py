@@ -104,7 +104,7 @@ if "current_user" not in st.session_state:
 # ==========================================
 def login_page():
     if "dark_mode" not in st.session_state:
-        st.session_state["dark_mode"] = True
+        st.session_state["dark_mode"] = False
     _, col_dm = st.columns([8, 1])
     with col_dm:
         dm = st.session_state["dark_mode"]
@@ -281,7 +281,7 @@ def record_exists(endpoint: str, field: str, value: str) -> bool:
 # ==========================================
 def main_dashboard():
     if "dark_mode" not in st.session_state:
-        st.session_state["dark_mode"] = True
+        st.session_state["dark_mode"] = False
     _, col_dm = st.columns([8, 1])
     with col_dm:
         dm = st.session_state["dark_mode"]
