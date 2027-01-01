@@ -378,8 +378,20 @@ def main_dashboard():
                 -webkit-text-fill-color: #111827 !important;
             }
             [data-testid="stToggle"] [role="checkbox"] {
-                background-color: #9ca3af !important;
-                border: 1px solid #4b5563 !important;
+                background-color: #111827 !important;
+                border: 1px solid #111827 !important;
+            }
+            </style>
+            """,
+            unsafe_allow_html=True,
+        )
+    else:
+        st.markdown(
+            """
+            <style>
+            [data-testid="stToggle"] [role="checkbox"] {
+                background-color: #ffffff !important;
+                border: 1px solid #ffffff !important;
             }
             </style>
             """,
