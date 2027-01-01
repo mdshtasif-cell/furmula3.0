@@ -207,7 +207,6 @@ def login_page():
                         res = {"success": False}
                     accounts = st.session_state["registered_accounts"]
                     if res.get("success") or (u in accounts and accounts[u] == password):
-                        st.cache_data.clear()
                         st.session_state["logged_in"] = True
                         st.session_state["current_user"] = u
                         st.success("লগইন সফল হয়েছে!")
