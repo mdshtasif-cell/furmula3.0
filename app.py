@@ -179,7 +179,7 @@ def main_dashboard():
     # ------------------------------------------
     _, col_top_search = st.columns([5, 2])
     with col_top_search:
-        top_search = st.text_input("🔍 Search", placeholder="Search anything in the database...", label_visibility="collapsed")
+        top_search = st.text_input("Search", placeholder="Search database...", label_visibility="collapsed")
     if top_search.strip():
         q = top_search.strip().lower()
         total_matches = 0
@@ -245,10 +245,10 @@ def main_dashboard():
     # ------------------------------------------
     # সাইডবার নেভিগেশন ও প্রোফাইল
     # ------------------------------------------
-    st.sidebar.markdown(f"### 👤 Logged in as: `{st.session_state['admin_username']}`")
+    st.sidebar.markdown(f"### User: `{st.session_state['admin_username']}`")
     
     # সাইডবারে লগআউট বাটন
-    if st.sidebar.button("🚪 Logout", use_container_width=True):
+    if st.sidebar.button("Logout", use_container_width=True):
         st.session_state["logged_in"] = False
         st.rerun()  # লগইন পেজে ফিরিয়ে দেবে
 
@@ -272,20 +272,20 @@ def main_dashboard():
 
     # সাইডবার মেনু (সব অপশন একবারে দেখা যাবে)
     selected_option = st.sidebar.radio(
-        "📋 মেনু সিলেক্ট করুন", 
-        ["📊 View Database Tables", "➕ Add New Data", "✏️ Update Stock & Price", "🗑️ Delete Data", "🔐 Change Password"]
+        "Menu", 
+        ["View Database Tables", "Add New Data", "Update Stock & Price", "Delete Data", "Change Password"]
     )
 
     # ==========================================
     # অপশন ১: ডাটা টেবিল ভিউ (View Database Tables)
     # ==========================================
-    if selected_option == "📊 View Database Tables":
+    if selected_option == "View Database Tables":
         col1, _, col_right = st.columns([2, 5, 1])
         with col1:
             table_name = st.selectbox("কোন টেবিলটি দেখতে চান?", list(TABLES.keys()))
         with col_right:
             st.markdown("<div style='margin-top: 28px;'></div>", unsafe_allow_html=True)
-            if st.button("🔄 Refresh"):
+            if st.button("Refresh"):
                 st.cache_data.clear()
                 st.rerun()
         endpoint = TABLES[table_name]["endpoint"]
@@ -308,8 +308,8 @@ def main_dashboard():
     # ==========================================
     # অপশন ২: নতুন তথ্য যোগ করা (Add New Data)
     # ==========================================
-    elif selected_option == "➕ Add New Data":
-        st.header("➕ Add New Record to Database")
+    elif selected_option == "Add New Data":
+        st.subheader("Add New Record")
         col_add, _ = st.columns([2, 6])
         with col_add:
             add_type = st.selectbox(
@@ -584,7 +584,7 @@ def main_dashboard():
     # ==========================================
     # অপশন ২ক: প্রোডাক্টের স্টক ও দাম আপডেট (Update Stock & Price)
     # ==========================================
-    elif selected_option == "✏️ Update Stock & Price":
+    elif selected_option == "Update Stock & Price":
         st.header("✏️ Update Product Stock & Price")
         try:
             prod_res = requests.get(f"{API_BASE_URL}/api/products").json()
@@ -628,8 +628,8 @@ def main_dashboard():
     # ==========================================
     # অপশন ৩: তথ্য মুছে ফেলা (Delete Data)
     # ==========================================
-    elif selected_option == "🗑️ Delete Data":
-        st.header("🗑️ Delete Record from Database")
+    elif selected_option == "Delete Data":
+        st.subheader("Delete Record")
         col_del, _ = st.columns([2, 6])
         with col_del:
             del_type = st.selectbox("কোন টেবিল থেকে তথ্য মুছতে চান?", list(TABLES.keys()))
@@ -652,7 +652,7 @@ def main_dashboard():
     # ==========================================
     # অপশন ৪: পাসওয়ার্ড পরিবর্তন (Change Password)
     # ==========================================
-    elif selected_option == "🔐 Change Password":
+    elif selected_option == "Change Password":
         st.header("🔐 Change Admin Credentials")
         with st.form("change_credentials_form"):
             current_pass = st.text_input("Current Password", type="password")
