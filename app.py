@@ -248,9 +248,9 @@ def login_page():
 _http_session = requests.Session()
 
 
-@st.cache_data(ttl=10, show_spinner=False)
+@st.cache_data(ttl=300, show_spinner=False)
 def fetch_api_data(endpoint: str, owner: str = ""):
-    """Fetch data from FastAPI backend with 10s auto-refresh cache."""
+    """Fetch data from FastAPI backend with 300s cache for instant table switching."""
     owner_user = owner or st.session_state.get("current_user", "admin")
     return _http_session.get(
         f"{API_BASE_URL}/api/{endpoint}",
