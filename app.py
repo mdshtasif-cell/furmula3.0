@@ -118,6 +118,22 @@ def login_page():
             .stApp h1, .stApp h2, .stApp h3, .stApp p, .stApp label, .stApp span {
                 color: #111827 !important;
             }
+            [data-testid="stToggle"] [role="checkbox"] {
+                background-color: #111827 !important;
+                border: 1px solid #111827 !important;
+            }
+            </style>
+            """,
+            unsafe_allow_html=True,
+        )
+    else:
+        st.markdown(
+            """
+            <style>
+            [data-testid="stToggle"] [role="checkbox"] {
+                background-color: #ffffff !important;
+                border: 1px solid #ffffff !important;
+            }
             </style>
             """,
             unsafe_allow_html=True,
