@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Header
 from fastapi.middleware.cors import CORSMiddleware
 import mysql.connector
 from datetime import datetime
@@ -27,15 +27,99 @@ app.add_middleware(
 # ==========================================
 # ২. MySQL ডাটাবেজ কানেকশন ফাংশন
 # ==========================================
+_schema_initialized = False
+
+TENANT_TABLES = [
+    "users", "breeds", "pets", "adoptions", "vets", "appointments",
+    "medical_records", "product_categories", "pet_products", "orders",
+    "order_items", "donations"
+]
+
+
+def ensure_multi_tenant_schema(conn):
+    global _schema_initialized
+    if _schema_initialized:
+        return
+    cursor = conn.cursor()
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS portal_accounts (
+            account_id INT AUTO_INCREMENT PRIMARY KEY,
+            username VARCHAR(100) NOT NULL UNIQUE,
+            password VARCHAR(255) NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+    cursor.execute(
+        "INSERT IGNORE INTO portal_accounts (username, password) VALUES (%s, %s)",
+        ("admin", "admin123"),
+    )
+    for tbl in TENANT_TABLES:
+        try:
+            cursor.execute(f"ALTER TABLE {tbl} ADD COLUMN owner_username VARCHAR(100) NOT NULL DEFAULT 'admin'")
+        except Exception:
+            pass
+    conn.commit()
+    cursor.close()
+    _schema_initialized = True
+
+
 def get_db_connection():
     # MySQL ডাটাবেজের সাথে কানেকশন তৈরি ও রিটার্ন (env ভ্যারিয়েবল না থাকলে লোকাল ডিফল্ট ব্যবহার হবে)
-    return mysql.connector.connect(
+    conn = mysql.connector.connect(
         host=os.getenv("DB_HOST", "localhost"),
         port=int(os.getenv("DB_PORT", 3306)),
         user=os.getenv("DB_USER", "root"),
         password=os.getenv("DB_PASSWORD", ""),
         database=os.getenv("DB_NAME", "FurMula3")
     )
+    ensure_multi_tenant_schema(conn)
+    return conn
+
+
+@app.post("/api/auth/register")
+def register_account(data: dict):
+    username = str(data.get("username", "")).strip()
+    password = str(data.get("password", ""))
+    if not username or not password:
+        return {"success": False, "error": "Username and password are required"}
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute("SELECT account_id FROM portal_accounts WHERE username = %s", (username,))
+        if cursor.fetchone():
+            return {"success": False, "error": "Username already exists"}
+        cursor.execute("INSERT INTO portal_accounts (username, password) VALUES (%s, %s)", (username, password))
+        conn.commit()
+        return {"success": True, "username": username}
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+    finally:
+        if 'conn' in locals() and conn.is_connected():
+            cursor.close()
+            conn.close()
+
+
+@app.post("/api/auth/login")
+def login_account(data: dict):
+    username = str(data.get("username", "")).strip()
+    password = str(data.get("password", ""))
+    try:
+        conn = get_db_connection()
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute(
+            "SELECT username FROM portal_accounts WHERE username = %s AND password = %s",
+            (username, password),
+        )
+        row = cursor.fetchone()
+        if row:
+            return {"success": True, "username": row["username"]}
+        return {"success": False, "error": "Invalid username or password"}
+    except Exception as e:
+        return {"success": False, "error": str(e)}
+    finally:
+        if 'conn' in locals() and conn.is_connected():
+            cursor.close()
+            conn.close()
 
 
 # ==========================================

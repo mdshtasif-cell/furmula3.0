@@ -136,12 +136,21 @@ def login_page():
                 # লগইন সাবমিট বাটন প্রেস করা হলে
                 if submit:
                     u = username.strip()
+                    try:
+                        res = requests.post(
+                            f"{API_BASE_URL}/api/auth/login",
+                            json={"username": u, "password": password},
+                            timeout=10,
+                        ).json()
+                    except Exception:
+                        res = {"success": False}
                     accounts = st.session_state["registered_accounts"]
-                    if u in accounts and accounts[u] == password:
+                    if res.get("success") or (u in accounts and accounts[u] == password):
+                        st.cache_data.clear()
                         st.session_state["logged_in"] = True
                         st.session_state["current_user"] = u
                         st.success("লগইন সফল হয়েছে!")
-                        st.rerun()  # মূল ড্যাশবোর্ডে রিডাইরেক্ট করা
+                        st.rerun()
                     else:
                         st.error("ভুল ইউজারনেম অথবা পাসওয়ার্ড!")
 
@@ -163,18 +172,34 @@ def login_page():
                     elif u in st.session_state["registered_accounts"]:
                         st.warning("এই ইউজারনেমটি ইতিমধ্যেই আছে! অন্য একটি ইউজারনেম দিন অথবা লগইন করুন।")
                     else:
-                        st.session_state["registered_accounts"][u] = reg_password
-                        st.session_state["switch_to_login"] = True
-                        st.rerun()
+                        try:
+                            reg_res = requests.post(
+                                f"{API_BASE_URL}/api/auth/register",
+                                json={"username": u, "password": reg_password},
+                                timeout=10,
+                            ).json()
+                        except Exception as e:
+                            reg_res = {"success": False, "error": str(e)}
+                        if not reg_res.get("success"):
+                            st.warning(reg_res.get("error", "এই ইউজারনেমটি ইতিমধ্যেই আছে!"))
+                        else:
+                            st.session_state["registered_accounts"][u] = reg_password
+                            st.session_state["switch_to_login"] = True
+                            st.rerun()
 
 
 _http_session = requests.Session()
 
 
 @st.cache_data(ttl=300, show_spinner=False)
-def fetch_api_data(endpoint: str):
+def fetch_api_data(endpoint: str, owner: str = ""):
     """Fetch data from FastAPI backend with 300s cache and connection pooling."""
-    return _http_session.get(f"{API_BASE_URL}/api/{endpoint}", timeout=15).json()
+    owner_user = owner or st.session_state.get("current_user", "admin")
+    return _http_session.get(
+        f"{API_BASE_URL}/api/{endpoint}",
+        headers={"X-Owner-User": owner_user},
+        timeout=15,
+    ).json()
 
 
 def get_lookup(endpoint: str, pk: str, label_key: str) -> dict:
@@ -382,7 +407,7 @@ def main_dashboard():
                 if submitted:
                     payload = {"name": name, "email": email, "phone": phone, "user_type": user_type, "address": address}
                     try:
-                        res = requests.post(f"{API_BASE_URL}/api/users", json=payload).json()
+                        res = requests.post(f"{API_BASE_URL}/api/users", json=payload, headers={"X-Owner-User": st.session_state.get("current_user", "admin")}).json()
                         if res.get("success"):
                             st.cache_data.clear()
                             st.success("User সফলভাবে ডাটাবেজে তৈরি হয়েছে!")
@@ -405,7 +430,7 @@ def main_dashboard():
                         st.stop()
                     payload = {"breed_name": breed_name, "species": species}
                     try:
-                        res = requests.post(f"{API_BASE_URL}/api/breeds", json=payload).json()
+                        res = requests.post(f"{API_BASE_URL}/api/breeds", json=payload, headers={"X-Owner-User": st.session_state.get("current_user", "admin")}).json()
                         if res.get("success"):
                             st.cache_data.clear()
                             st.success("Breed সফলভাবে সেভ হয়েছে!")
@@ -431,7 +456,7 @@ def main_dashboard():
                 if submitted:
                     payload = {"name": name, "age": age, "gender": gender, "status": status, "breed_id": breed_id}
                     try:
-                        res = requests.post(f"{API_BASE_URL}/api/pets", json=payload).json()
+                        res = requests.post(f"{API_BASE_URL}/api/pets", json=payload, headers={"X-Owner-User": st.session_state.get("current_user", "admin")}).json()
                         if res.get("success"):
                             st.cache_data.clear()
                             st.success("Pet সফলভাবে ডাটাবেজে সেভ হয়েছে!")
@@ -456,7 +481,7 @@ def main_dashboard():
                 if submitted:
                     payload = {"pet_id": pet_id, "user_id": user_id, "adoption_date": str(adoption_date), "application_status": application_status}
                     try:
-                        res = requests.post(f"{API_BASE_URL}/api/adoptions", json=payload).json()
+                        res = requests.post(f"{API_BASE_URL}/api/adoptions", json=payload, headers={"X-Owner-User": st.session_state.get("current_user", "admin")}).json()
                         if res.get("success"):
                             st.cache_data.clear()
                             st.success("Adoption রেকর্ড সফলভাবে জমা হয়েছে!")
@@ -478,7 +503,7 @@ def main_dashboard():
                 if submitted:
                     payload = {"doctor_name": doctor_name, "specialization": specialization, "phone": phone, "clinic_address": clinic_address}
                     try:
-                        res = requests.post(f"{API_BASE_URL}/api/vets", json=payload).json()
+                        res = requests.post(f"{API_BASE_URL}/api/vets", json=payload, headers={"X-Owner-User": st.session_state.get("current_user", "admin")}).json()
                         if res.get("success"):
                             st.cache_data.clear()
                             st.success("Vet তথ্য সফলভাবে যুক্ত হয়েছে!")
@@ -503,7 +528,7 @@ def main_dashboard():
                 if submitted:
                     payload = {"pet_id": pet_id, "vet_id": vet_id, "appointment_date": str(appointment_date), "reason": reason}
                     try:
-                        res = requests.post(f"{API_BASE_URL}/api/appointments", json=payload).json()
+                        res = requests.post(f"{API_BASE_URL}/api/appointments", json=payload, headers={"X-Owner-User": st.session_state.get("current_user", "admin")}).json()
                         if res.get("success"):
                             st.cache_data.clear()
                             st.success("Appointment সফলভাবে বুক করা হয়েছে!")
@@ -529,7 +554,7 @@ def main_dashboard():
                 if submitted:
                     payload = {"pet_id": pet_id, "treatment_date": str(treatment_date), "diagnosis": diagnosis, "vaccine_given": vaccine_given}
                     try:
-                        res = requests.post(f"{API_BASE_URL}/api/medical-records", json=payload).json()
+                        res = requests.post(f"{API_BASE_URL}/api/medical-records", json=payload, headers={"X-Owner-User": st.session_state.get("current_user", "admin")}).json()
                         if res.get("success"):
                             st.cache_data.clear()
                             st.success("Medical Record সফলভাবে সেভ হয়েছে!")
@@ -551,7 +576,7 @@ def main_dashboard():
                         st.stop()
                     payload = {"category_name": category_name}
                     try:
-                        res = requests.post(f"{API_BASE_URL}/api/categories", json=payload).json()
+                        res = requests.post(f"{API_BASE_URL}/api/categories", json=payload, headers={"X-Owner-User": st.session_state.get("current_user", "admin")}).json()
                         if res.get("success"):
                             st.cache_data.clear()
                             st.success("Category সফলভাবে যোগ হয়েছে!")
@@ -606,7 +631,7 @@ def main_dashboard():
                         else:
                             st.error(f"এরর: {res.get('error')}")
                     else:
-                        res = requests.post(f"{API_BASE_URL}/api/products", json=payload).json()
+                        res = requests.post(f"{API_BASE_URL}/api/products", json=payload, headers={"X-Owner-User": st.session_state.get("current_user", "admin")}).json()
                         if res.get("success"):
                             st.cache_data.clear()
                             st.success("Product সফলভাবে ডাটাবেজে যুক্ত হয়েছে!")
@@ -651,7 +676,7 @@ def main_dashboard():
                     "quantity": quantity
                 }
                 try:
-                    res = requests.post(f"{API_BASE_URL}/api/orders", json=payload).json()
+                    res = requests.post(f"{API_BASE_URL}/api/orders", json=payload, headers={"X-Owner-User": st.session_state.get("current_user", "admin")}).json()
                     if res.get("success"):
                         st.cache_data.clear()
                         st.success("Order এবং Product Details সফলভাবে সেভ হয়েছে!")
@@ -676,7 +701,7 @@ def main_dashboard():
                 if submitted:
                     payload = {"user_id": user_id, "amount": amount, "donation_date": str(donation_date), "payment_method": payment_method}
                     try:
-                        res = requests.post(f"{API_BASE_URL}/api/donations", json=payload).json()
+                        res = requests.post(f"{API_BASE_URL}/api/donations", json=payload, headers={"X-Owner-User": st.session_state.get("current_user", "admin")}).json()
                         if res.get("success"):
                             st.cache_data.clear()
                             st.success("Donation রেকর্ড সফলভাবে যোগ হয়েছে!")
@@ -727,7 +752,7 @@ def main_dashboard():
                 if btn_update_prod:
                     payload = {"price": new_price, "stock_quantity": new_stock}
                     try:
-                        res = requests.put(f"{API_BASE_URL}/api/products/{selected_prod['product_id']}", json=payload).json()
+                        res = requests.put(f"{API_BASE_URL}/api/products/{selected_prod['product_id']}", json=payload, headers={"X-Owner-User": st.session_state.get("current_user", "admin")}).json()
                         if res.get("success"):
                             st.cache_data.clear()
                             st.success("Product-এর দাম ও স্টক সফলভাবে আপডেট হয়েছে!")
@@ -755,7 +780,7 @@ def main_dashboard():
         if st.button("Delete Record", type="primary", icon=":material/delete:"):
             try:
                 # DELETE API কল করা
-                res = requests.delete(f"{API_BASE_URL}/api/{endpoint}/{del_id}").json()
+                res = requests.delete(f"{API_BASE_URL}/api/{endpoint}/{del_id}", headers={"X-Owner-User": st.session_state.get("current_user", "admin")}).json()
                 if res.get("success"):
                     st.cache_data.clear()
                     st.success(f"{del_type} ID {del_id} সফলভাবে মুছে ফেলা হয়েছে!")
