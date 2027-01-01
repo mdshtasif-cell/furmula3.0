@@ -105,7 +105,7 @@ if "current_user" not in st.session_state:
 def login_page():
     # টাইটেল এবং সাবটাইটেল ডিজাইন
     st.markdown("<br><br>", unsafe_allow_html=True)
-    st.markdown("<h1 style='text-align: center;'>FurMula3 Management Portal</h1>", unsafe_allow_html=True)
+    st.markdown("<h1 style='text-align: center;'>FurMula3.0 Management Portal</h1>", unsafe_allow_html=True)
     st.markdown("<p style='text-align: center; color: gray;'>প্যানেলে প্রবেশ করতে আপনার অ্যাডমিন ক্রেডেনশিয়াল ব্যবহার করুন</p>", unsafe_allow_html=True)
     st.markdown("<br>", unsafe_allow_html=True)
     
@@ -348,7 +348,7 @@ def main_dashboard():
     # সাইডবার মেনু (সব অপশন একবারে দেখা যাবে)
     selected_option = st.sidebar.radio(
         "Menu", 
-        ["View Database Tables", "Add New Data", "Update Stock & Price", "Delete Data", "Change Password"]
+        ["View Database Tables", "Add New Data", "Restock Product", "Delete Data", "Change Password"]
     )
 
     # ==========================================
@@ -728,7 +728,7 @@ def main_dashboard():
     # ==========================================
     # অপশন ২ক: প্রোডাক্টের স্টক ও দাম আপডেট (Update Stock & Price)
     # ==========================================
-    elif selected_option == "Update Stock & Price":
+    elif selected_option == "Restock Product":
         st.header(":material/edit: Restock Product")
         try:
             prod_res = fetch_api_data("products")
