@@ -244,15 +244,40 @@ def login_page():
 _http_session = requests.Session()
 
 
-@st.cache_data(ttl=300, show_spinner=False)
+@st.cache_data(ttl=10, show_spinner=False)
 def fetch_api_data(endpoint: str, owner: str = ""):
-    """Fetch data from FastAPI backend with 300s cache and connection pooling."""
+    """Fetch data from FastAPI backend with 10s auto-refresh cache."""
     owner_user = owner or st.session_state.get("current_user", "admin")
     return _http_session.get(
         f"{API_BASE_URL}/api/{endpoint}",
         headers={"X-Owner-User": owner_user},
         timeout=15,
     ).json()
+
+
+def render_receipt(title: str, details: dict, filename: str):
+    """Render a downloadable & printable HTML receipt/slip."""
+    rows_html = "".join(
+        f"<tr><td style='padding:6px 12px;border-bottom:1px solid #e5e7eb;font-weight:600;'>{k}</td>"
+        f"<td style='padding:6px 12px;border-bottom:1px solid #e5e7eb;'>{v}</td></tr>"
+        for k, v in details.items()
+    )
+    html = f"""<!DOCTYPE html>
+<html><head><meta charset='utf-8'><title>{title}</title></head>
+<body style='font-family:Arial,sans-serif;max-width:520px;margin:30px auto;padding:20px;border:1px solid #d1d5db;border-radius:10px;'>
+<h2 style='text-align:center;margin-bottom:4px;'>FurMula3.0</h2>
+<h4 style='text-align:center;color:#4b5563;margin-top:0;'>{title}</h4>
+<table style='width:100%;border-collapse:collapse;margin-top:16px;'>{rows_html}</table>
+<p style='text-align:center;color:#6b7280;font-size:12px;margin-top:20px;'>Generated on {datetime.now(timezone(timedelta(hours=6))).strftime('%Y-%m-%d %H:%M:%S')} (BDT)</p>
+<script>window.onload = function() {{ window.print(); }}</script>
+</body></html>"""
+    st.download_button(
+        label=f"Download / Print {title}",
+        data=html,
+        file_name=filename,
+        mime="text/html",
+        icon=":material/print:",
+    )
 
 
 def get_lookup(endpoint: str, pk: str, label_key: str) -> dict:
@@ -473,14 +498,9 @@ def main_dashboard():
     # অপশন ১: ডাটা টেবিল ভিউ (View Database Tables)
     # ==========================================
     if selected_option == "View Database Tables":
-        col1, _, col_right = st.columns([2, 5, 1])
+        col1, _ = st.columns([2, 6])
         with col1:
             table_name = st.selectbox("কোন টেবিলটি দেখতে চান?", list(TABLES.keys()))
-        with col_right:
-            st.markdown("<div style='margin-top: 28px;'></div>", unsafe_allow_html=True)
-            if st.button("Refresh", icon=":material/refresh:"):
-                st.cache_data.clear()
-                st.rerun()
         endpoint = TABLES[table_name]["endpoint"]
         
         # ব্যাকএন্ড থেকে GET রিকোয়েস্টের মাধ্যমে ডাটা লোড করা (ক্যাশড)
@@ -615,6 +635,7 @@ def main_dashboard():
                         if res.get("success"):
                             st.cache_data.clear()
                             st.success("Adoption রেকর্ড সফলভাবে জমা হয়েছে!")
+                            render_receipt("Adoption Slip", {"Pet ID": pet_id, "User ID": user_id, "Adoption Date": adoption_date, "Status": application_status}, f"adoption_{pet_id}_{user_id}.html")
                         else:
                             st.error(f"এরর: {res.get('error')}")
                     except Exception as e:
@@ -665,6 +686,7 @@ def main_dashboard():
                         if res.get("success"):
                             st.cache_data.clear()
                             st.success("Appointment সফলভাবে বুক করা হয়েছে!")
+                            render_receipt("Appointment Slip", {"Pet ID": pet_id, "Vet ID": vet_id, "Appointment Date": appointment_date, "Reason": reason}, f"appointment_{pet_id}_{vet_id}.html")
                         else:
                             st.error(f"এরর: {res.get('error')}")
                     except Exception as e:
@@ -691,6 +713,7 @@ def main_dashboard():
                         if res.get("success"):
                             st.cache_data.clear()
                             st.success("Medical Record সফলভাবে সেভ হয়েছে!")
+                            render_receipt("Treatment Slip", {"Pet ID": pet_id, "Treatment Date": treatment_date, "Diagnosis": diagnosis, "Vaccine Given": vaccine_given}, f"treatment_{pet_id}.html")
                         else:
                             st.error(f"এরর: {res.get('error')}")
                     except Exception as e:
@@ -813,6 +836,7 @@ def main_dashboard():
                     if res.get("success"):
                         st.cache_data.clear()
                         st.success("Order এবং Product Details সফলভাবে সেভ হয়েছে!")
+                        render_receipt("Purchase Receipt", {"User ID": user_id, "Product": product_names.get(product_id, f"ID {product_id}"), "Quantity": quantity, "Total Amount (BDT)": f"{total_amount:.2f}", "Order Date": order_dt}, f"order_{user_id}_{product_id}.html")
                     else:
                         st.error(f"এরর: {res.get('error')}")
                 except Exception as e:
@@ -838,6 +862,7 @@ def main_dashboard():
                         if res.get("success"):
                             st.cache_data.clear()
                             st.success("Donation রেকর্ড সফলভাবে যোগ হয়েছে!")
+                            render_receipt("Donation Receipt", {"Donor User ID": user_id, "Amount (BDT)": f"{amount:.2f}", "Payment Method": payment_method, "Donation Date": donation_date}, f"donation_{user_id}.html")
                         else:
                             st.error(f"এরর: {res.get('error')}")
                     except Exception as e:
