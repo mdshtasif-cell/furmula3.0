@@ -561,12 +561,22 @@ def main_dashboard():
                 price = st.number_input("Price (BDT)", min_value=0.0, value=default_price)
             
             if st.button("Save Product", type="primary"):
-                payload = {"product_name": product_name, "price": price, "category_id": category_id, "stock_quantity": stock_qty}
+                existing_prod = next(
+                    (p for p in products_list if p.get("product_name", "").strip().lower() == product_name.strip().lower()),
+                    None,
+                )
+                payload = {"product_name": product_name.strip(), "price": price, "category_id": category_id, "stock_quantity": stock_qty}
                 try:
-                    res = requests.post(f"{API_BASE_URL}/api/products", json=payload).json()
+                    if existing_prod:
+                        res = requests.put(
+                            f"{API_BASE_URL}/api/products/{existing_prod['product_id']}",
+                            json={"price": price, "stock_quantity": stock_qty},
+                        ).json()
+                    else:
+                        res = requests.post(f"{API_BASE_URL}/api/products", json=payload).json()
                     if res.get("success"):
                         st.cache_data.clear()
-                        st.success("Product সফলভাবে ডাটাবেজে যুক্ত হয়েছে!")
+                        st.success("Product সফলভাবে আপডেট/যুক্ত হয়েছে!" if existing_prod else "Product সফলভাবে ডাটাবেজে যুক্ত হয়েছে!")
                     else:
                         st.error(f"এরর: {res.get('error')}")
                 except Exception as e:
