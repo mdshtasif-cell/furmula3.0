@@ -709,7 +709,7 @@ def main_dashboard():
                 st.info(f"Category ID {upd_cat_id} এ কোনো প্রোডাক্ট পাওয়া যায়নি।")
                 st.stop()
             product_options = {
-                f"{p['product_id']} - {p['product_name']} (Price: {p['price']}, Stock: {p['stock_quantity']})": p
+                f"{p['product_name']} (Price: {p['price']}, Stock: {p['stock_quantity']})": p
                 for p in filtered_products
             }
             with col_upd:
