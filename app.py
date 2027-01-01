@@ -327,6 +327,29 @@ def main_dashboard():
         st.session_state["logged_in"] = False
         st.rerun()  # লগইন পেজে ফিরিয়ে দেবে
 
+    dark_mode = st.sidebar.toggle("Dark Mode", value=True)
+    if not dark_mode:
+        st.markdown(
+            """
+            <style>
+            .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
+                background-color: #ffffff !important;
+                color: #111827 !important;
+            }
+            [data-testid="stSidebar"] {
+                background-color: #f3f4f6 !important;
+                color: #111827 !important;
+            }
+            .stApp h1, .stApp h2, .stApp h3, .stApp p, .stApp label, .stApp span,
+            [data-testid="stSidebar"] h1, [data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3,
+            [data-testid="stSidebar"] p, [data-testid="stSidebar"] label, [data-testid="stSidebar"] span {
+                color: #111827 !important;
+            }
+            </style>
+            """,
+            unsafe_allow_html=True,
+        )
+
     st.sidebar.markdown("---")
 
     # ডাটাবেজের সকল টেবিলের ম্যাপ (এন্ডপয়েন্ট ও প্রাইমারি কি)
