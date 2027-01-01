@@ -111,6 +111,8 @@ def login_page():
     # ইনপুট ফর্মটি স্ক্রিনের মাঝে রাখার জন্য কলাম লেআউট ব্যবহার
     col1, col2, col3 = st.columns([1, 2, 1])
     with col2:
+        if st.session_state.pop("switch_to_login", False):
+            st.session_state["auth_mode"] = "Login"
         if "auth_mode" not in st.session_state:
             st.session_state["auth_mode"] = "Login"
 
@@ -161,8 +163,7 @@ def login_page():
                         st.warning("এই ইউজারনেমটি ইতিমধ্যেই আছে! অন্য একটি ইউজারনেম দিন অথবা লগইন করুন।")
                     else:
                         st.session_state["registered_accounts"][u] = reg_password
-                        st.session_state["logged_in"] = True
-                        st.session_state["current_user"] = u
+                        st.session_state["switch_to_login"] = True
                         st.rerun()
 
 
