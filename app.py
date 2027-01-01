@@ -461,6 +461,9 @@ def main_dashboard():
                 
                 submitted = st.form_submit_button("Save Pet")
                 if submitted:
+                    if record_exists("pets", "name", name):
+                        st.warning(f"'{name}' নামের Pet ইতিমধ্যেই ডাটাবেজে আছে! (Already exists)")
+                        st.stop()
                     payload = {"name": name, "age": age, "gender": gender, "status": status, "breed_id": breed_id}
                     try:
                         res = requests.post(f"{API_BASE_URL}/api/pets", json=payload, headers={"X-Owner-User": st.session_state.get("current_user", "admin")}).json()
@@ -508,6 +511,9 @@ def main_dashboard():
                 
                 submitted = st.form_submit_button("Save Vet Info")
                 if submitted:
+                    if record_exists("vets", "doctor_name", doctor_name):
+                        st.warning(f"'{doctor_name}' ইতিমধ্যেই ডাটাবেজে আছে! (Already exists)")
+                        st.stop()
                     payload = {"doctor_name": doctor_name, "specialization": specialization, "phone": phone, "clinic_address": clinic_address}
                     try:
                         res = requests.post(f"{API_BASE_URL}/api/vets", json=payload, headers={"X-Owner-User": st.session_state.get("current_user", "admin")}).json()
