@@ -78,10 +78,6 @@ API_BASE_URL = get_api_base_url()
 # ২. Session State তৈরি (লগইন তথ্য ও পাসওয়ার্ড ধরে রাখা)
 # ==========================================
 # ইউজার বর্তমানে লগইন অবস্থায় আছে কিনা তা ট্র্যাক রাখা
-if "cache_cleared_on_start" not in st.session_state:
-    st.cache_data.clear()
-    st.session_state["cache_cleared_on_start"] = True
-
 if "logged_in" not in st.session_state:
     st.session_state["logged_in"] = False
 
